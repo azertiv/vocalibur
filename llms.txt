@@ -1,0 +1,42 @@
+# Vocalibur
+
+> Vocalibur is an iPhone app for learning English vocabulary. It ranks 30,000 English words from the most common to the rarest and teaches them in that order, starting from what the learner already knows. Each card shows the word in an example sentence with its translation, and FSRS-6 spaced repetition decides when each word comes back. The app is available in French, English, Spanish, Italian and German. Free plan with no time limit, no ads and no account.
+
+Facts, as stated on vocalibur.app (checked when this file is built):
+
+- Platform: iPhone, on the App Store: https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&ct=site-llms&mt=8
+- Catalog: 30,000 English words, 44,163 meanings and 118,326 example sentences. Each meaning of a word has its own card ("bank" the institution and "bank" of a river are two cards).
+- Order: by frequency in books and film dialogue. The 1,000 most frequent words make up 82% of the words in an ordinary text; the 3,000 most frequent, 92%.
+- Reviews: recall the word, then swipe the card (mastered, I know it, to review, archive). Scheduling by FSRS-6, which aims for 20 to 30% fewer reviews than SM-2 at comparable retention.
+- Voice review: hear the clue and answer out loud in English, hands free, even with the iPhone locked. Included in the free plan.
+- Your reading: paste English text, photograph a page or share a passage from Safari; the app picks out the words to learn. The text is analyzed on the iPhone and not kept.
+- Levels: estimated vocabulary and CEFR level from A1 to C2.
+- Free plan: no time limit, 15 new words a day, levels A1 to C1. Premium (yearly, monthly or once for life) lifts the daily limits, opens C2 and adds 55 themes and the level trajectory. Prices for each country: https://vocalibur.app/en/#premium
+- Privacy: no account and no ads; progress stays on the iPhone and syncs through the user's iCloud. Usage statistics and diagnostics are off by default.
+- Publisher: Pengram.
+
+## Compared with other apps
+
+- [Vocalibur or Anki](https://vocalibur.app/en/anki-alternative/): Anki schedules cards you write yourself, for any subject; Vocalibur comes with 30,000 ready-made English cards in frequency order, with the same FSRS algorithm.
+- [Vocalibur or Quizlet](https://vocalibur.app/en/quizlet-alternative/): Quizlet covers every subject with shared sets; Vocalibur is built for English vocabulary only, without ads or account.
+
+## Main pages
+
+- [Home, in English](https://vocalibur.app/en/): how the app works, free plan and Premium
+- [Accueil en français](https://vocalibur.app/fr/) · [Inicio en español](https://vocalibur.app/es/) · [Home in italiano](https://vocalibur.app/it/) · [Startseite auf Deutsch](https://vocalibur.app/de/)
+- [The 1,000 most common English words](https://vocalibur.app/en/1000-most-common-english-words/): ranked, with part of speech, level and a short definition
+- [Help](https://vocalibur.app/en/support/)
+- [Privacy policy](https://vocalibur.app/en/privacy/)
+
+## Articles
+
+Sourced articles on memory, word frequency and learning English vocabulary, in five languages: https://vocalibur.app/en/blog/
+
+- [How to learn English vocabulary: a method in 5 steps](https://vocalibur.app/en/blog/how-to-learn-english-vocabulary/)
+- [How many words do you need to know in English?](https://vocalibur.app/en/blog/how-many-english-words/)
+- [How many new words should you learn per day?](https://vocalibur.app/en/blog/how-many-new-words-per-day/)
+- [English irregular verbs: the list ranked by frequency](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
+- [FSRS: how the next review is calculated](https://vocalibur.app/en/blog/fsrs-spaced-repetition-algorithm/)
+- [Spacing effect: how long to wait between reviews?](https://vocalibur.app/en/blog/spacing-effect-review-intervals/)
+- [CEFR English levels A1 to C2 explained](https://vocalibur.app/en/blog/cefr-english-levels/)
+- [Editorial method and corrections](https://vocalibur.app/en/blog/editorial-method/)
