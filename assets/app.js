@@ -5,6 +5,20 @@
   "use strict";
   var root = document.documentElement;
 
+  // Objects move in once, as they come into view (home and comparison pages).
+  var movers = document.querySelectorAll("[data-arrive]");
+  if ("IntersectionObserver" in window && movers.length) {
+    root.classList.add("js-arrive");
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-here");
+        seen.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    movers.forEach(function (el) { seen.observe(el); });
+  }
+
   // Mobile menu: the inline script of the head opens it (so it works even if this file
   // fails to load); this closes it on a link, outside, with Escape or on a wider screen.
   var toggle = document.querySelector(".nav-toggle");

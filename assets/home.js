@@ -8,20 +8,6 @@
   var lang = root.lang || "en";
   var here = document.currentScript && document.currentScript.src;
 
-  // Objects move in once, as they come into view.
-  var movers = document.querySelectorAll("[data-arrive]");
-  if ("IntersectionObserver" in window && movers.length) {
-    root.classList.add("js-arrive");
-    var seen = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-here");
-        seen.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -12% 0px" });
-    movers.forEach(function (el) { seen.observe(el); });
-  }
-
   // MARK: The hero, the app filmed (D-221)
   // The poster is the recording's first frame. Once the page is shown, the video of the
   // visitor's theme loads and plays in a loop, only while on screen; none of it with reduced

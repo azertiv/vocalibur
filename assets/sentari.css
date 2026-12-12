@@ -372,7 +372,7 @@ button,a{touch-action:manipulation}
 .site-footer__inner,.site-footer__bottom{max-width:var(--content);margin:auto;display:flex;justify-content:space-between;gap:36px}
 .site-footer__brand{max-width:300px}
 .site-footer__brand p{margin-top:16px;font-size:15px}
-.site-footer__links{display:flex;gap:64px}
+.site-footer__links{display:flex;gap:52px}
 .site-footer__links h2{margin-bottom:8px;font:650 14px/1.4 var(--sans);letter-spacing:0}
 .site-footer__links ul{padding:0;list-style:none}
 .site-footer__links a{display:inline-flex;align-items:center;min-height:36px;font-size:14.5px;color:var(--ink-soft);text-decoration:none}
@@ -622,6 +622,96 @@ button,a{touch-action:manipulation}
 .related{max-width:var(--content);margin:0 auto;padding:48px 24px 76px;border-top:1px solid var(--line)}
 .related>h2{margin-bottom:22px;font-size:28px}
 
+/* Comparison pages: Vocalibur or Anki, Vocalibur or Quizlet (9 Dec 2026). The verdict first,
+   then the real card taken apart, the table in the Premium table's style, and the switch. */
+.vs-head{max-width:var(--content);margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:36px;align-items:end}
+.vs-head__art{position:relative;display:grid;place-items:center;padding:34px 0 24px}
+.vs-head__art::before{content:"";position:absolute;inset:0 10%;border-radius:150px 150px 18px 18px;background:var(--arch)}
+.vs-head__art picture{position:relative;z-index:1;width:min(286px,100%)}
+.vs-head__art img{width:100%;transform:rotate(2.5deg);filter:drop-shadow(0 18px 26px #493b2129) drop-shadow(0 1px 2px #493b211f)}
+.vs-head .breadcrumb{padding-top:40px;margin-bottom:26px}
+.vs-head h1{max-width:23ch;margin-top:14px;font-size:clamp(33px,4.5vw,50px);line-height:1.06;letter-spacing:-.035em}
+.vs-head h1 em{display:block;margin-top:8px;color:var(--amber-deep)}
+.vs-num{letter-spacing:.02em;white-space:nowrap}
+.vs-head__lead{max-width:64ch;margin-top:22px;font-size:18.5px;line-height:1.62}
+.vs-head__meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:14px;font-size:14px;color:var(--ink-faint)}
+.vs-head__meta a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-soft)}
+.vs-verdict{width:min(calc(100% - 48px),calc(var(--content) - 48px));margin:30px auto 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.vs-verdict__col{display:flex;flex-direction:column;padding:28px 30px 30px}
+.vs-verdict__col--us{background:var(--premium-col);box-shadow:inset 0 4px 0 var(--amber)}
+.vs-verdict h2{font-size:25px}
+.vs-verdict ul{flex:1;margin:16px 0 0;padding:0;list-style:none}
+.vs-verdict li{position:relative;padding:11px 0 11px 28px;border-top:1px solid var(--line);font-size:16.5px;line-height:1.5;color:var(--ink)}
+.vs-verdict li::before{content:"";position:absolute;left:1px;top:23px;width:13px;height:1.8px;border-radius:2px;background:var(--ink-faint)}
+.vs-verdict__col--us li{border-top-color:color-mix(in srgb,var(--amber) 30%,var(--line))}
+.vs-verdict__col--us li::before{top:18px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--amber)}
+.vs-verdict .button{align-self:flex-start;margin-top:22px}
+.pin{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--paper);font:650 14.5px/1 var(--sans);font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--amber)}
+.vs-card__grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:72px;align-items:center}
+.vs-card__frame{position:relative;margin:0 14px 0 14px}
+.vs-card__frame img{width:100%;filter:drop-shadow(0 16px 24px #493b2124) drop-shadow(0 1px 2px #493b211f)}
+.vs-card__frame .pin{position:absolute;top:var(--y);left:0;margin:-14px 0 0 -14px;box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--amber)}
+.vs-card__frame .pin--right{left:100%}
+.js-arrive .vs-card__frame .pin{opacity:0;transform:scale(.4)}
+.js-arrive .vs-card__frame.is-here .pin{opacity:1;transform:none;transition:opacity .3s ease calc(.45s + var(--i) * 90ms),transform .5s cubic-bezier(.3,1.45,.5,1) calc(.45s + var(--i) * 90ms)}
+.vs-parts{margin:0;padding:0;list-style:none}
+.vs-parts li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:16.5px;line-height:1.45;color:var(--ink)}
+.vs-parts li:last-child{border-bottom:1px solid var(--line)}
+.vs-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:58px;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+.vs-figures div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:20px 22px 18px}
+.vs-figures div+div{border-left:1px solid var(--line)}
+.vs-figures dd{font:540 40px/1.05 var(--serif);letter-spacing:-.025em;color:var(--ink);font-variant-numeric:lining-nums;white-space:nowrap}
+.vs-figures dt{margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink-soft)}
+.vs-figures__note{max-width:76ch;margin-top:14px;font-size:15px;line-height:1.6}
+.plans--vs .plans__corner{width:31%}
+.plans--vs .plans__head>small+small{margin-top:3px}
+.vs-better{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}
+.vs-better__col{padding-top:22px;border-top:3px solid var(--line-strong)}
+.vs-better__col--us{border-top-color:var(--amber)}
+.vs-better h2{font-size:28px}
+.vs-better dl{margin-top:16px}
+.vs-better dl div{padding:14px 0;border-top:1px solid var(--line)}
+.vs-better dt{font-size:16.5px;font-weight:650;line-height:1.4;color:var(--ink)}
+.vs-better dd{margin-top:4px;font-size:15.5px;line-height:1.55;color:var(--ink-soft)}
+.vs-switch__keep{max-width:60ch;margin-top:18px!important;padding-left:18px;border-left:3px solid var(--amber);font-size:16.5px!important;color:var(--ink-soft)}
+.vs-switch__keep b{color:var(--ink)}
+.vs-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;margin:0;padding:0;list-style:none}
+.vs-step h3{display:flex;align-items:center;gap:14px;font-size:23px}
+.vs-step>p{max-width:48ch;margin-top:10px;font-size:16px;line-height:1.6}
+.vs-step .stage{margin-top:34px}
+.vs-step__screen{width:min(300px,100%);margin:34px auto 0}
+.vs-step__screen img{width:100%;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.section.vs-sources{margin-top:0;padding-top:56px}
+.vs-sources ol{max-width:86ch}
+.section.vs-end{padding-top:0;border-top:0}
+.vs-end .article-cta{flex-wrap:wrap;margin-top:0}
+.vs-end .article-cta div{flex:1 1 300px}
+.vs-end .article-cta .text-link{white-space:normal}
+@media (max-width:900px){
+  .vs-head{grid-template-columns:1fr}
+  .vs-head__art{display:none}
+  .vs-card__grid{grid-template-columns:1fr;gap:40px}
+  .vs-card__frame{width:min(340px,calc(100% - 28px));margin:0 auto}
+  .vs-better,.vs-steps{grid-template-columns:1fr;gap:44px}
+}
+@media (max-width:760px){
+  .vs-verdict{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .vs-head{padding:0 16px}
+  .vs-head .breadcrumb{padding-top:26px;margin-bottom:18px}
+  .vs-head__lead{font-size:17px}
+  .vs-verdict{width:calc(100% - 32px);margin-top:24px;border-radius:14px}
+  .vs-verdict__col{padding:22px 20px 24px}
+  .vs-verdict h2{font-size:22px}
+  .vs-figures{margin-top:44px}
+  .vs-figures div{padding:14px 10px 12px}
+  .vs-figures dd{font-size:clamp(22px,6.6vw,28px)}
+  .vs-figures dt{font-size:13.5px}
+  .vs-step h3{font-size:21px}
+  .vs-better h2{font-size:25px}
+}
+
 @media (max-width:1080px){
   .site-nav,.site-nav__links{gap:16px}
   .site-nav__links a{font-size:14.5px}
@@ -778,8 +868,7 @@ button,a{touch-action:manipulation}
   .download .button{width:100%}
   .site-footer{padding:32px 16px 20px}
   .site-footer__inner{flex-direction:column;gap:28px}
-  .site-footer__links{gap:36px}
-  .site-footer__links>div{flex:1}
+  .site-footer__links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px}
   .site-footer__bottom{flex-wrap:wrap;gap:8px 20px}
   .article{padding:0 16px 56px}
   .breadcrumb{padding-top:32px}
