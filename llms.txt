@@ -37,6 +37,6 @@ Sourced articles on memory, word frequency and learning English vocabulary, in f
 - [How many new words should you learn per day?](https://vocalibur.app/en/blog/how-many-new-words-per-day/)
 - [English irregular verbs: the list ranked by frequency](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
 - [FSRS: how the next review is calculated](https://vocalibur.app/en/blog/fsrs-spaced-repetition-algorithm/)
-- [Spacing effect: how long to wait between reviews?](https://vocalibur.app/en/blog/spacing-effect-review-intervals/)
+- [Spacing effect: how long to wait between reviews, in numbers](https://vocalibur.app/en/blog/spacing-effect-review-intervals/)
 - [CEFR English levels A1 to C2 explained](https://vocalibur.app/en/blog/cefr-english-levels/)
 - [Editorial method and corrections](https://vocalibur.app/en/blog/editorial-method/)
