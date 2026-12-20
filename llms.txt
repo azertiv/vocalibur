@@ -32,7 +32,7 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 
 Sourced articles on memory, word frequency and learning English vocabulary, in five languages: https://vocalibur.app/en/blog/
 
-- [How to learn English vocabulary: a method in 5 steps](https://vocalibur.app/en/blog/how-to-learn-english-vocabulary/)
+- [How to learn English vocabulary so that it stays](https://vocalibur.app/en/blog/how-to-learn-english-vocabulary/)
 - [How many words do you need to know in English?](https://vocalibur.app/en/blog/how-many-english-words/)
 - [How many new words should you learn per day?](https://vocalibur.app/en/blog/how-many-new-words-per-day/)
 - [English irregular verbs: the list ranked by frequency](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
