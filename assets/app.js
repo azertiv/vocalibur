@@ -107,41 +107,6 @@
     }
   }
 
-  // Quiz dialog.
-  var dialog = document.getElementById("diagnosticDialog");
-  var opener;
-  if (dialog && typeof dialog.showModal === "function") {
-    document.querySelectorAll("[data-open-test]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        opener = button;
-        dialog.showModal();
-        dialog.scrollTop = 0;
-      });
-    });
-    dialog.querySelector("[data-close-test]").addEventListener("click", function () { dialog.close(); });
-    dialog.addEventListener("keydown", function (event) {
-      if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-      var controls = Array.from(dialog.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')).filter(function (control) {
-        return control.tabIndex >= 0 && control.getClientRects().length > 0;
-      });
-      if (!controls.length) return;
-      var first = controls[0], last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    });
-    dialog.addEventListener("click", function (event) {
-      var rect = dialog.getBoundingClientRect();
-      if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
-    });
-    dialog.addEventListener("close", function () { if (opener) opener.focus(); });
-    root.classList.add("js-dialog");
-  }
-
   // Journal: filter the articles by category.
   var pills = Array.from(document.querySelectorAll(".cat-pill"));
   pills.forEach(function (pill) {
