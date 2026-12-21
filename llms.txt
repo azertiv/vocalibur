@@ -7,7 +7,7 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 - Platform: iPhone, on the App Store: https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&ct=site-llms&mt=8
 - Catalog: 30,000 English words, 44,163 meanings and 118,326 example sentences. Each meaning of a word has its own card ("bank" the institution and "bank" of a river are two cards).
 - Order: by frequency in books and film dialogue. The 1,000 most frequent words make up 82% of the words in an ordinary text; the 3,000 most frequent, 92%.
-- Reviews: recall the word, then swipe the card (mastered, I know it, to review, archive). Scheduling by FSRS-6, which aims for 20 to 30% fewer reviews than SM-2 at comparable retention.
+- Reviews: recall the word, then swipe the card (mastered, I know it, to review, archive). Scheduling by FSRS-6, an open algorithm that estimates when each word is about to slip; its authors report 20 to 30% fewer reviews than SM-2 for the same retention, from early simulations.
 - Voice review: hear the clue and answer out loud in English, hands free, even with the iPhone locked. Included in the free plan.
 - Your reading: paste English text, photograph a page or share a passage from Safari; the app picks out the words to learn. The text is analyzed on the iPhone and not kept.
 - Levels: estimated vocabulary and CEFR level from A1 to C2.
