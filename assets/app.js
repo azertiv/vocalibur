@@ -34,7 +34,7 @@
     nav.addEventListener("click", function (event) {
       if (event.target.closest("a")) closeMenu(false);
     });
-    window.matchMedia("(min-width: 901px)").addEventListener("change", function (event) {
+    window.matchMedia("(min-width: 1001px)").addEventListener("change", function (event) {
       if (event.matches) closeMenu(false);
     });
   }
