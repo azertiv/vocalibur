@@ -576,7 +576,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .list__tools{position:sticky;top:68px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;margin:0 -8px 6px;padding:10px 8px;background:var(--header);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .list__tools button{min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:99px;background:var(--card);font-size:15px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
 .list__tools [aria-pressed="true"]{border-color:var(--amber);background:var(--amber-bright);color:#1d1507}
-.list__tools hr{width:1px;margin:6px 4px;border:0;background:var(--line-strong)}
+.list__tools .list__hide{border-color:var(--amber);color:var(--amber-deep)}
 .prose .list__shown{margin:0 0 6px;font-size:14px;color:var(--ink-faint)}
 .prose .list table{margin:0 0 30px;font-size:16px}
 .list .say{padding:0;border:0;background:none;text-align:left;font:600 18px/1.35 var(--serif);color:var(--ink);cursor:default}
@@ -588,6 +588,49 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .is-hidden tr:not(.is-seen) .is-veil{color:transparent!important;text-shadow:none;user-select:none}
 .is-hidden tr:not(.is-seen) .is-veil *{color:transparent!important}
 .is-hidden tr:not(.is-seen) .is-veil{background:repeating-linear-gradient(135deg,var(--band-amber) 0 7px,transparent 7px 14px);cursor:pointer}
+/* The journal's lists: a word and its example, its meaning, its frequency as a bar. A phone gives the
+   example the whole width; thirty rows show first, the page goes on underneath. */
+.prose .list .lex{table-layout:fixed}
+.prose .lex .verbs__n{display:table-cell;width:2.6em;padding-inline:6px 0}
+.lex th:not(.verbs__n){width:58%}
+.lex tbody th,.lex tbody td{padding-block:11px;vertical-align:top;font-weight:400}
+.lex td:last-child{font-size:17px;line-height:1.4;color:var(--ink)}
+.lex .is-veil{border-radius:5px}
+.lex__bar{display:block;width:var(--w);height:4px;margin:5px 0 4px;border-radius:2px;background:linear-gradient(90deg,var(--amber),var(--amber-bright))}
+.lex__forms{margin-left:8px;font-size:15px;font-family:var(--serif);color:var(--ink-faint)}
+.lex__trap{margin-top:3px}
+.lex__trap i{margin-right:.5em;font-style:normal}
+.lex small{hyphens:none}
+.lex .say i{font:14px var(--sans);color:var(--amber)}
+.lex--plain caption{padding-left:0;font:560 23px/1.2 var(--serif)}
+.prose .lex__key{margin:0 0 12px;font-size:15px;color:var(--ink-faint)}
+.list__more{display:none;width:100%;min-height:52px;border:1px solid var(--amber);border-radius:16px;background:var(--card);font-size:17px;font-weight:650;color:var(--amber-deep)}
+@media screen{
+  .js .is-folded--rows .lex~.lex,.js .is-folded--rows .lex tbody tr:nth-child(n+31),.js .is-folded--tables .lex:nth-of-type(n+5){display:none}
+  .js .is-folded .list__more{display:block}
+  .js .is-folded .lex{margin-bottom:0}
+  .js .is-folded--tables .lex{margin-bottom:26px}
+  .js .is-folded--rows tbody{-webkit-mask:linear-gradient(#000 calc(100% - 150px),transparent);mask:linear-gradient(#000 calc(100% - 150px),transparent)}
+}
+@media screen and (max-width:639px){
+  .prose .list .lex,.lex caption,.lex thead,.lex tbody{display:block}
+  .prose .lex tr{display:grid;grid-template-columns:2.1em minmax(0,1fr) minmax(0,1fr);column-gap:10px;padding:11px 0 10px;border-bottom:1px solid var(--line)}
+  .prose .lex thead tr{padding:9px 0;border:0;background:var(--paper-deep)}
+  .prose .lex--plain tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .prose .lex tr[hidden]{display:none}
+  .prose .lex :is(th,td,.verbs__n){width:auto;padding:0;border:0;background:none}
+  .prose .lex .verbs__n{display:block;padding-left:4px}
+  .prose .lex--plain thead{display:none}
+  .lex tbody th{display:contents}
+  .lex tbody th>*{grid-column:2}
+  .lex--plain tbody th>*{grid-column:1}
+  .lex tbody td:last-child{grid-area:1/3/span 3/auto}
+  .lex--plain tbody td:last-child{grid-area:1/2/span 3/auto}
+  .lex__forms{margin:0}
+  .lex__bar{align-self:start;margin:6px 0 2px}
+  .lex tbody th>small{grid-area:4/2/auto/-1;margin-top:3px}
+  .lex--plain tbody th>small{grid-area:4/1/auto/-1}
+}
 .list__level{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink-faint);white-space:nowrap}
 .print-head{display:none}
 @media (max-width:639px){.quiz{margin-inline:-8px;padding:20px 18px 22px}.list__tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-24px;padding-inline:24px}.list__tools::-webkit-scrollbar{display:none}}
@@ -860,12 +903,18 @@ html:not(.js) .reader__tabs{display:none}
 .words__intro h1{margin-top:14px;font-size:clamp(32px,4.2vw,46px);line-height:1.06;letter-spacing:-.03em}
 .words__lead{margin-top:16px;font-size:19px;line-height:1.55;color:var(--ink)}
 .words__intro>p:not(.words__lead){margin-top:14px;font-size:16px;line-height:1.6}
+.words__intro .article-plate{margin-top:26px;margin-bottom:22px}
+@media (min-width:900px){.words__intro .article-plate{margin-inline:0}}
+.words .list{margin:18px 0 0}
+.words .list__shown{font-size:14px;color:var(--ink-faint)}
+.words .say{font-size:19px;line-height:1.2}
+.words .is-veil{border-radius:5px}
 .words__cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-top:24px;padding:18px 20px;border-radius:16px;background:var(--band-amber)}
 .words__cta p{max-width:46ch;font-size:15.5px;line-height:1.5;color:var(--ink)}
 .words__jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .words__jump a{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;font-weight:650;text-decoration:none;font-variant-numeric:tabular-nums}
 .words__jump a:hover{border-color:var(--line-strong);background:var(--card)}
-.words__block{margin-top:44px;scroll-margin-top:84px}
+.words__block{margin-top:36px;scroll-margin-top:130px}
 .words__head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 18px;padding-bottom:12px}
 .words__head h2{font-size:26px}
 .words__head p{font-size:15px;font-weight:600;color:var(--amber-deep)}
@@ -877,7 +926,6 @@ html:not(.js) .reader__tabs{display:none}
 .words__table tbody tr:last-child>*{border-bottom:0}
 .words__table td:first-child{width:4.5em;color:var(--ink-faint);font-variant-numeric:tabular-nums}
 .words__table tbody th{font-weight:400}
-.words__table tbody th b{font:600 19px/1.2 var(--serif);color:var(--ink)}
 .words__meta{display:none}
 .words__table td:nth-child(3),.words__table td:nth-child(4){color:var(--ink-soft);white-space:nowrap}
 .words__table td:last-child{color:var(--ink)}
@@ -1290,5 +1338,11 @@ html:not(.js) .reader__tabs{display:none}
   .print-list .list td.verbs__n,.print-list .list .list__level,.print-list .list .verbs__level{flex:none;width:auto;font-size:7pt}
   .print-list .list .say{font-size:9pt}
   .print-list .say::after{display:none}
+  .print-list .list td small{display:inline;margin-left:1mm;font-size:7pt}
   .print-list .list small{font-size:7.5pt;color:#333}
+  .print-list .lex th small,.print-list .lex__bar,.print-list .lex__key,.print-list .lex__pos{display:none!important}
+  .print-list .lex .verbs__n{width:1.9em!important}
+  .print-list .list .lex td:last-child{font-size:8pt;line-height:1.25}
+  .print-list .list .lex caption{display:block;margin:3mm 0 1mm;padding:0;font:600 9pt var(--serif);color:#000;text-align:left}
+  .print-list .lex__forms{margin-left:1mm;font-size:7pt}
 }

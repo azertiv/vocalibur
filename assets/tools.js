@@ -496,10 +496,13 @@
 
   /* A list: filter it, hide the meanings, hear a word, print it */
   kinds.list = function (box, ui) {
-    var tables = box.querySelectorAll("table"), filters = box.querySelectorAll("[data-filter]"), hide = box.querySelector("[data-hide]"), print = box.querySelector("[data-print]"), out = box.querySelector("[data-shown]");
+    var tables = box.querySelectorAll("table"), filters = box.querySelectorAll("[data-filter]"), hide = box.querySelector("[data-hide]"), print = box.querySelector("[data-print]"), out = box.querySelector("[data-shown]"), more = box.querySelector("[data-more]");
     var rows = Array.prototype.slice.call(box.querySelectorAll("tbody tr"));
+    function unfold() { box.classList.remove("is-folded", "is-folded--rows", "is-folded--tables"); }
+    if (more) more.addEventListener("click", unfold);
     filters.forEach(function (filter) { filter.addEventListener("click", function () {
       var want = filter.dataset.filter, shown = 0;
+      unfold();
       filters.forEach(function (one) { one.setAttribute("aria-pressed", String(one === filter)); });
       rows.forEach(function (row) { row.hidden = Boolean(want) && row.dataset.is.split(" ").indexOf(want) < 0; if (!row.hidden) shown += 1; });
       tables.forEach(function (table) { var none = !table.querySelector("tbody tr:not([hidden])"), whole = table.closest("[data-block]") || table; whole.hidden = none; });
