@@ -2,3 +2,8 @@ User-agent: *
 Allow: /
 
 Sitemap: https://vocalibur.app/sitemap.xml
+Sitemap: https://vocalibur.app/fr/blog/feed.xml
+Sitemap: https://vocalibur.app/en/blog/feed.xml
+Sitemap: https://vocalibur.app/es/blog/feed.xml
+Sitemap: https://vocalibur.app/it/blog/feed.xml
+Sitemap: https://vocalibur.app/de/blog/feed.xml
