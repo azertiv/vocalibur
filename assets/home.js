@@ -188,6 +188,30 @@
     set(index);
   });
 
+  // MARK: The test's card: a piece of the test's own sky (sky.js), alive while it is on screen
+  var card = document.querySelector("[data-sky-card]");
+  if (card && window.WordSky && "IntersectionObserver" in window) {
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      near.disconnect();
+      var sky = window.WordSky(card), across = 0;
+      var place = function () {
+        if (window.innerWidth === across) return;  // a phone's address bar also fires « resize »
+        across = window.innerWidth;
+        sky.fit();
+        var s = sky.size();
+        sky.camera(s.w > 640 ? { x: s.w * 0.75, y: s.h * 0.5, r: s.h * 0.74 } : { x: s.w * 0.5, y: s.h * 0.77, r: s.w * 0.62 }, 0);
+      };
+      place();
+      sky.know(function (rank) { return 1 / (1 + Math.pow(rank / 5200, 2.1)); }, 6000);
+      sky.front(1.05);
+      sky.glow(1, 0);
+      sky.waves(true);
+      window.addEventListener("resize", place);
+    }, { rootMargin: "300px 0px" });
+    near.observe(card);
+  }
+
   // MARK: App Store prices of the visitor's country
   // The page shows its own language's country (France for French…); prices.json, read from App
   // Store Connect, gives every storefront. The country comes from the time zone, else from the

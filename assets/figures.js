@@ -44,4 +44,21 @@
     box.addEventListener("click", open); box.addEventListener("keydown", open);
     return {apply: function (by) { share = by; paint(); }};
   };
+
+  /* A text to take away: the code of a picture, the citation of the test */
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var text = button.previousElementSibling; text.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(text.value) : Promise.reject()).catch(function () { document.execCommand("copy"); });
+      button.textContent = button.dataset.copy;
+    });
+  });
+  /* The test's address on the wall of a classroom */
+  document.querySelectorAll("[data-wall-open]").forEach(function (button) {
+    var wall = button.closest("section").querySelector("[data-wall]");
+    if (!wall.requestFullscreen) return;
+    button.hidden = false;
+    button.addEventListener("click", function () { wall.requestFullscreen(); });
+    wall.addEventListener("click", function () { if (document.fullscreenElement) document.exitFullscreen(); });
+  });
 })(window);

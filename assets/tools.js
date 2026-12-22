@@ -551,12 +551,4 @@
     var kind = kinds[box.dataset.fig], ui = box.dataset.ui ? JSON.parse(box.dataset.ui) : {};
     if (kind) { kind(box, ui); box.classList.add("is-live"); }
   });
-  /* The code that puts a picture on another site */
-  document.querySelectorAll("[data-copy]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var text = button.closest("details").querySelector("textarea"); text.select();
-      (navigator.clipboard ? navigator.clipboard.writeText(text.value) : Promise.reject()).catch(function () { document.execCommand("copy"); });
-      button.textContent = button.dataset.copy;
-    });
-  });
 })();
