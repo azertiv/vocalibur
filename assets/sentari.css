@@ -596,6 +596,26 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .pad .is-end .pad__say{border:0;font-style:normal}
 .prose .pad__row{display:flex;justify-content:center;margin-top:20px}
 .fig--thirty .button:not(.button--primary){background:none;border:1px solid var(--line-strong);color:var(--ink)}
+/* The departures board: eight lines of fourteen flaps, drawn on a canvas under real buttons */
+.board__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 14px}
+.prose .board__head p{display:grid;gap:2px;text-align:center}
+.board__head b{font:560 27px/1.15 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.board__head span{font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.board__head button{flex:none;display:grid;place-content:center;width:48px;height:48px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:none;color:var(--ink)}
+.board__head button::before{content:"";width:10px;height:10px;margin-left:-4px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.board__head [data-step="-1"]::before{margin:0 -4px 0 0;transform:rotate(-135deg)}
+.fig--board:not(.is-awake) :is(.board__head button,.pad__row){display:none}
+.board{position:relative;border-radius:14px;background:linear-gradient(#0a0704,#15100a);box-shadow:inset 0 0 0 1px #ffffff17,inset 0 14px 26px #000000c0,0 1px #ffffff1f}
+.board canvas{position:absolute;inset:0;width:100%;height:100%}
+.is-awake .board::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#fff1d21f,#fff1d208 26%,transparent 42%);pointer-events:none}
+.prose .board ol{margin:0;padding:8px 0;list-style:none}
+.prose .board li{margin:0}
+.board li button{display:flex;justify-content:space-between;gap:16px;width:100%;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;font:640 18px/1.3 var(--sans);text-transform:uppercase}
+.board li span{color:var(--amber-bright)}
+.is-awake .board ol{position:absolute;inset:0;z-index:1;display:grid;grid-auto-rows:1fr;padding:var(--edge) 0}
+.is-awake .board li button{height:100%;min-height:0;font-size:1px;color:transparent}
+.is-awake .board li span{color:transparent}
+@media(hover:hover){.is-awake .board li button:hover{background:#fff1d20f}}
 .pad__words{display:block;margin-top:10px;padding-top:12px;border-top:2px solid #e7b846;font:560 19px/1.42 var(--serif);color:var(--ink)}
 .pad--still{display:block;margin:12px 0 0;filter:drop-shadow(0 16px 22px #0003)}
 .pad--still .pad__page{display:block;padding:26px 20px 18px}
@@ -734,11 +754,21 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .lex .lex__twins small{display:inline-block;min-width:4.6em;margin:0}
 .lex .lex__line td{padding-top:12px;font:italic 500 19px/1.4 var(--serif)}
 .prose .lex__key{margin:0 0 12px;font-size:15px;color:var(--ink-faint)}
+/* A list by situation: its titles are the contents, one tap opens a situation */
+.lex caption:has(.lex__scene){padding:0}
+.lex__scene{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 4px 0 2px;border:0;border-bottom:1px solid var(--line-strong);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.lex__scene span{flex:1}
+.lex__scene small{font:500 14px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-faint)}
+.lex__scene::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 5px 2px;border:solid var(--amber);border-width:0 2.500px 2.500px 0;transform:rotate(45deg);transition:transform .22s}
+.lex__scene[aria-expanded="true"]::after{margin-bottom:-4px;transform:rotate(225deg)}
+.lex__scene[aria-expanded="true"]{color:var(--amber-deep)}
 .list__more{display:none;width:100%;min-height:52px;border:1px solid var(--amber);border-radius:16px;background:var(--card);font-size:17px;font-weight:650;color:var(--amber-deep)}
 @media screen{
   .js .is-folded--rows .lex~.lex,.js .is-folded--rows .lex tbody tr:nth-child(n+31),.js .is-folded--tables .lex:nth-of-type(n+5){display:none}
   .js .is-folded .list__more{display:block}
-  .js .is-folded .lex{margin-bottom:0}
+  .js .is-folded .lex,.prose .list .is-shut{margin-bottom:0}
+  .is-shut :is(thead,tbody){display:none!important}
+  .js .is-folded--scenes .list__more{margin-top:20px}
   .js .is-folded--tables .lex{margin-bottom:26px}
   .js .is-folded--rows tbody{-webkit-mask:linear-gradient(#000 calc(100% - 150px),transparent);mask:linear-gradient(#000 calc(100% - 150px),transparent)}
 }
@@ -1538,6 +1568,10 @@ html:not(.js) .reader__tabs{display:none}
   .print-list .list .lex td:last-child{font-size:8pt;line-height:1.25}
   .print-list .list .lex caption{display:block;margin:3mm 0 1mm;padding:0;font:600 9pt var(--serif);color:#000;text-align:left}
   .print-list .lex__forms{margin-left:1mm;font-size:7pt}
+  .print-list .lex caption{break-after:avoid}
+  .print-list .list:has(.lex__scene) tbody tr{padding:.4mm 0}
+  .print-list .lex .lex__scene{min-height:0;padding:0 0 .5mm;border-bottom:.6pt solid #000;color:#000}
+  .print-list .lex__scene small,.print-list .lex__scene::after{display:none}
   /* The month: fifteen days a page, so that the thirty hold on the two sides of one sheet */
   .print-list .list:has(.lex--day){columns:3;column-gap:7mm}
   .print-list .list:has(.lex--day) .print-head{column-span:all}

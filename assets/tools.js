@@ -604,7 +604,7 @@
   /* Thirty days of ten words: a page to tear off each day, and the pages that come back */
   kinds.thirty = function (box, ui) {
     var tabs = box.querySelectorAll("[data-track]"), input = box.querySelector("input[type=date]"), pad = box.querySelector("[data-pad]"), tear = box.querySelector("[data-tear]"), days = box.querySelectorAll("[data-days] button");
-    var track = "first", at = 1, back = 0, page = pad.firstElementChild, LAST = 30, END = LAST + ui.waits[1];
+    var track = Object.keys(ui.days)[0], at = 1, back = 0, page = pad.firstElementChild, LAST = 30, END = LAST + ui.waits[1];
     function start() { return parsed(input.value) || day(0); }
     function due(n) { return ui.waits.slice().reverse().map(function (wait) { return n - wait; }).filter(function (k) { return k >= 1 && k <= LAST; }); }
     function link(text, action) { var b = make("button", "", text); b.type = "button"; b.addEventListener("click", action); return b; }
@@ -680,7 +680,102 @@
       ics(ui.file, events);
     });
     input.value = iso(day(0));
-    choose({"#b1": "b1", "#b2": "b2"}[location.hash] || "first");
+    choose({"#b1": "b1", "#b2": "b2"}[location.hash] || track);
+  };
+
+  /* The departures board: eight lines of flaps, the English word, then what it means */
+  kinds.board = function (box, ui) {
+    var CELLS = 14, STEP = 64, LAST = 170, LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    var frame = box.querySelector("[data-board]"), rows = frame.querySelectorAll("button"), head = box.querySelector(".board__head p"), go = box.querySelector("[data-go]");
+    var canvas = make("canvas"), g = canvas.getContext("2d"), art = {}, size = null, at = 0, awake = false, frameId = 0;
+    var seen = ui.scenes.map(function () { return {}; }), cells = [];
+    for (var i = 0; i < rows.length * CELLS; i++) cells.push({leaf: " 0", run: null});
+
+    /* One leaf: a letter on its two halves, held by an axle */
+    function leaf(key) {
+      if (art[key]) return art[key];
+      var out = make("canvas"), s = size.scale, w = out.width = Math.round(size.w * s), h = out.height = Math.round(size.h * s), p = out.getContext("2d"), gold = key[1] === "1";
+      var body = p.createLinearGradient(0, 0, 0, h);
+      body.addColorStop(0, "#3d3526"); body.addColorStop(0.49, "#2b2519"); body.addColorStop(0.5, "#201a11"); body.addColorStop(1, "#2a2318");
+      p.fillStyle = body; p.beginPath(); if (p.roundRect) p.roundRect(0, 0, w, h, 3 * s); else p.rect(0, 0, w, h); p.fill();
+      p.font = "640 " + h * 0.7 + "px Hanken, sans-serif"; p.textAlign = "center";
+      p.fillStyle = gold ? "#ffd27c" : "#eef2f4";
+      if (gold) { p.shadowColor = "#f0a93088"; p.shadowBlur = h * 0.2; }
+      p.fillText(key[0], w / 2, h * 0.75, w * 0.86); p.shadowBlur = 0;
+      p.fillStyle = "#0b0805cc"; p.fillRect(0, h / 2 - 0.45 * s, w, 0.9 * s); p.fillStyle = "#0b0805"; p.fillRect(0, h * 0.42, 1.6 * s, h * 0.16); p.fillRect(w - 1.6 * s, h * 0.42, 1.6 * s, h * 0.16);
+      return art[key] = out;
+    }
+    function piece(picture, low, x, y, height, dark) {
+      var half = picture.height / 2;
+      if (height <= 0) return;
+      g.drawImage(picture, 0, low ? half : 0, picture.width, half, x, y, size.w, height);
+      if (dark) { g.fillStyle = "rgba(0,0,0," + dark.toFixed(2) + ")"; g.fillRect(x, y, size.w, height); }
+    }
+    /* The upper leaf falls over the lower one: p goes from 0 to 1 */
+    function flip(from, to, p, x, y) {
+      var half = size.h / 2, c = Math.cos(p * Math.PI);
+      piece(to, false, x, y, half); piece(from, true, x, y + half, half);
+      if (c > 0) piece(from, false, x, y + half * (1 - c), half * c, 0.55 * (1 - c)); else piece(to, true, x, y + half, -half * c, 0.5 * (1 + c));
+    }
+    function paint(now) {
+      var busy = false; frameId = 0;
+      g.setTransform(size.scale, 0, 0, size.scale, 0, 0); g.clearRect(0, 0, size.width, size.height);
+      cells.forEach(function (cell, k) {
+        var x = size.x + k % CELLS * (size.w + size.gap), y = size.y + Math.floor(k / CELLS) * size.row, run = cell.run;
+        if (run) {
+          var spent = now - run.start, i = Math.min(run.leaves.length - 1, Math.max(0, Math.floor(spent / STEP))), last = i === run.leaves.length - 1;
+          var p = (spent - i * STEP) / (last ? LAST : STEP);
+          if (last && p >= 1) { cell.leaf = run.leaves[i]; cell.run = null; } else {
+            busy = true;
+            if (spent > 0) return flip(leaf(i ? run.leaves[i - 1] : cell.leaf), leaf(run.leaves[i]), p, x, y);
+          }
+        }
+        g.drawImage(leaf(cell.leaf), x, y, size.w, size.h);
+      });
+      if (busy) frameId = requestAnimationFrame(paint);
+    }
+    function wake() { if (!frameId && size) frameId = requestAnimationFrame(paint); }
+    function write(r, text, gold, wait) {
+      var now = performance.now();
+      for (var c = 0; c < CELLS; c++) {
+        var cell = cells[r * CELLS + c], to = (text[c] || " ") + (text[c] && text[c] !== " " && gold ? 1 : 0), leaves = [];
+        if (cell.run) cell.leaf = cell.run.leaves[cell.run.leaves.length - 1];
+        cell.run = null;
+        if (to === cell.leaf) continue;
+        if (calm) { cell.leaf = to; continue; }
+        for (var n = 2 + Math.floor(Math.random() * 4); n > 0; n--) leaves.push(LETTERS[Math.floor(Math.random() * 26)] + (gold ? 1 : 0));
+        cell.run = {leaves: leaves.concat(to), start: now + wait + c * 20};
+      }
+      wake();
+    }
+    function line(r, wait) {
+      var pair = ui.scenes[at][1][r], on = Boolean(seen[at][r]);
+      write(r, on ? pair[1].toLocaleUpperCase(lang) : pair[0].toUpperCase(), on, wait);
+      rows[r].firstChild.textContent = pair[0]; rows[r].lastChild.textContent = on ? pair[1] : ""; rows[r].setAttribute("aria-pressed", String(on));
+    }
+    function rest() { go.classList.toggle("button--primary", Object.keys(seen[at]).length === rows.length); }
+    function show(scene) {
+      var many = ui.scenes.length;
+      at = (scene + many) % many;
+      head.firstChild.textContent = ui.scenes[at][0]; head.lastChild.textContent = fill(ui.of, {n: at + 1, total: many}); go.textContent = fill(ui.go, {name: ui.scenes[(at + 1) % many][0]});
+      rows.forEach(function (row, r) { line(r, r * 70); }); rest();
+    }
+    function fit() {
+      var width = frame.clientWidth, tight = width < 480, side = tight ? 9 : 22, gap = tight ? 2 : 4;
+      if (size && size.width === width) return;
+      var w = (width - 2 * side - gap * (CELLS - 1)) / CELLS, h = w * (tight ? 1.56 : 1.36), row = h + (tight ? 9 : 10), edge = tight ? 12 : 20;
+      size = {width: width, height: Math.round(row * rows.length - (row - h) + 2 * edge), scale: Math.min(3, window.devicePixelRatio || 1), x: side, y: edge, w: w, h: h, gap: gap, row: row};
+      canvas.width = Math.round(size.width * size.scale); canvas.height = Math.round(size.height * size.scale);
+      frame.style.height = size.height + "px"; frame.style.setProperty("--edge", edge - (row - h) / 2 + "px");
+      art = {}; wake();
+    }
+    frame.insertBefore(canvas, frame.firstChild); box.classList.add("is-awake"); fit();
+    new ResizeObserver(fit).observe(frame);
+    if (document.fonts && document.fonts.load) document.fonts.load("640 30px Hanken").then(function () { art = {}; wake(); });
+    rows.forEach(function (row, r) { row.addEventListener("click", function () { if (seen[at][r]) delete seen[at][r]; else { seen[at][r] = true; say(ui.scenes[at][1][r][0]); } line(r, 0); rest(); }); });
+    box.querySelectorAll("[data-step]").forEach(function (button) { button.addEventListener("click", function () { show(at + Number(button.dataset.step)); }); });
+    go.addEventListener("click", function () { show(at + 1); });
+    new IntersectionObserver(function (all, watch) { if (!awake && all.some(function (one) { return one.isIntersecting; })) { awake = true; watch.disconnect(); show(0); } }, {threshold: 0.3}).observe(frame);
   };
 
   /* A list: filter it, hide the meanings, hear a word, print it */
@@ -688,13 +783,24 @@
     var tables = box.querySelectorAll("table"), filters = box.querySelectorAll("[data-filter]"), hide = box.querySelector("[data-hide]"), print = box.querySelector("[data-print]"), out = box.querySelector("[data-shown]"), more = box.querySelector("[data-more]");
     var rows = Array.prototype.slice.call(box.querySelectorAll("tbody tr"));
     function unfold() { box.classList.remove("is-folded", "is-folded--rows", "is-folded--tables"); }
-    if (more) more.addEventListener("click", unfold);
+    /* A list by situation: the titles make its contents, each opens its own words */
+    var scenes = !box.classList.contains("is-folded--scenes") ? [] : Array.prototype.map.call(tables, function (table, i) {
+      var title = table.caption, open = make("button", "lex__scene"), count = make("small");
+      open.type = "button"; open.append(make("span", "", title.textContent), count); title.textContent = ""; title.append(open);
+      function turn(on) { table.classList.toggle("is-shut", !on); open.setAttribute("aria-expanded", String(on)); }
+      open.addEventListener("click", function () { turn(table.classList.contains("is-shut")); });
+      turn(i === 0);
+      return {turn: turn, tally: function () { var n = table.querySelectorAll("tbody tr:not([hidden])").length; count.textContent = fill(n === 1 ? ui.one : ui.many, {n: number(n)}); }};
+    });
+    scenes.forEach(function (scene) { scene.tally(); });
+    if (more) more.addEventListener("click", function () { unfold(); scenes.forEach(function (scene) { scene.turn(true); }); });
     filters.forEach(function (filter) { filter.addEventListener("click", function () {
       var want = filter.dataset.filter, shown = 0;
-      unfold();
+      if (!scenes.length) unfold();
       filters.forEach(function (one) { one.setAttribute("aria-pressed", String(one === filter)); });
       rows.forEach(function (row) { row.hidden = Boolean(want) && row.dataset.is.split(" ").indexOf(want) < 0; if (!row.hidden) shown += 1; });
       tables.forEach(function (table) { var none = !table.querySelector("tbody tr:not([hidden])"), whole = table.closest("[data-block]") || table; whole.hidden = none; });
+      scenes.forEach(function (scene) { scene.tally(); });
       if (out) out.textContent = fill(shown === 1 ? ui.one : ui.many, {n: number(shown)});
     }); });
     if (hide) hide.addEventListener("click", function () {
