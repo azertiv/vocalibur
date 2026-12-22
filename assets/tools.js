@@ -231,7 +231,7 @@
       kinds2.forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.kind === kind)); });
       var high = Math.max(60, at(364, per) * 1.12);
       plot(chart, {to: 364, low: 0, high: high, at: 90, name: ui.name, lines: [{f: function (t) { return at(t, per); }, cls: "is-warm", area: true}],
-        marks: [[30, ui.marks[0]], [90, ui.marks[1]], [358, ui.marks[2]]].map(function (m) { return {t: m[0], v: at(m[0], per), label: number(at(m[0], per)), sub: m[1]}; }),
+        marks: [[31, ui.marks[0]], [90, ui.marks[1]], [358, ui.marks[2]]].map(function (m) { return {t: m[0], v: at(m[0], per), label: number(at(m[0], per)), sub: m[1]}; }),
         read: function (t) { var v = at(t, per); return fill(ui.read, {when: span(Math.max(1, t)), n: number(v), m: number(Math.max(1, v * 8 / 60))}); }});
     }
     slider.addEventListener("input", render);
@@ -310,6 +310,28 @@
       steps.forEach(function (one, k) { one.classList.toggle("is-lit", k >= i); one.setAttribute("aria-pressed", String(k === i)); });
       out.hidden = false; out.querySelector("b").textContent = step.dataset.step; out.querySelector("span").textContent = ui.next[steps.length - 1 - i];
     }); });
+  };
+
+  /* The same word in one column, three sentences around it: one guesses, then taps to see the meaning */
+  kinds.senses = function (box, ui) {
+    var blocks = Array.prototype.slice.call(box.querySelectorAll("[data-word]")), nav = make("div", "fig__words"), more = make("button", "button fig__next", ui.next), at = 0;
+    more.type = "button"; nav.setAttribute("role", "group"); nav.setAttribute("aria-label", ui.words);
+    function done(k) { return !blocks[k].querySelector('[aria-expanded="false"]'); }
+    function show(k) {
+      at = k; blocks.forEach(function (block, i) { block.hidden = i !== k; chips[i].setAttribute("aria-pressed", String(i === k)); });
+      more.classList.toggle("button--primary", done(k));
+    }
+    var chips = blocks.map(function (block, k) {
+      var chip = make("button", "", block.dataset.word); chip.type = "button"; chip.lang = "en";
+      chip.addEventListener("click", function () { show(k); });
+      block.querySelectorAll("li button").forEach(function (row) {
+        row.setAttribute("aria-expanded", "false");
+        row.addEventListener("click", function () { row.setAttribute("aria-expanded", "true"); if (done(k)) { chip.classList.add("is-seen"); more.classList.add("button--primary"); } });
+      });
+      return nav.appendChild(chip);
+    });
+    more.addEventListener("click", function () { for (var i = 1; i <= blocks.length; i++) { var k = (at + i) % blocks.length; if (!done(k) || i === blocks.length) return show(k === at ? (at + 1) % blocks.length : k); } });
+    box.insertBefore(nav, blocks[0]); box.appendChild(more); show(0);
   };
 
   /* Choose the right answer: one question at a time */
