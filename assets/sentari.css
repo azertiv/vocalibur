@@ -1658,6 +1658,7 @@ html[lang="de"] .book:not(.book--large) .book__title{font-size:13.4px;letter-spa
 }
 @media (max-width:374px){
   .book__title{font-size:12.5px}
+  .prose table:has(td>em[lang="en"]:only-child) :is(th,td){padding-inline:4px;font-size:14px;letter-spacing:-.01em}
   .prose .verbs:not(.lex) th[scope=row]{font-size:13.6px}
   .prose .verbs:not(.lex) td[lang]{font-size:13px}
 }
