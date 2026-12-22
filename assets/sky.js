@@ -3,7 +3,8 @@
    that is lit is, to scale, the part the person knows.
      var sky = WordSky(canvas);            WebGL, or a still 2D drawing where there is none
      sky.camera({x, y, r}, ms)             centre and radius in CSS pixels, eased
-     sky.know(share)                       share(rank) → 0…1, the stars that will light up
+     sky.know(share, size, familiar)       share(rank) → 0…1, the stars that will light up; familiar(rank),
+                                           those of them that sky.split(1) shows in another colour
      sky.front(0…1)                        how far from the centre the light has travelled
      sky.mark(rank, yes) · sky.at(rank)    an answered word · where a word's star is, in CSS pixels
      WordSky.paint(context, options)       the same sky on any 2D canvas (picture to share, og images) */
@@ -29,9 +30,12 @@
   function radius(rank) { return Math.sqrt(Math.min(COUNT, Math.max(1, rank)) / COUNT); }
   function part(value) { return value - Math.floor(value); }
   // Which stars are lit for this person: each one draws its own number once and for all.
-  function litBy(share) {
+  function litBy(share, familiar) {
     var look = stars().look, lit = new Float32Array(COUNT);
-    for (var n = 0; n < COUNT; n += 1) lit[n] = part(look[n * 2 + 1] * 7.31) < share(n + 1) ? 1 : 0;
+    for (var n = 0; n < COUNT; n += 1) {
+      var own = part(look[n * 2 + 1] * 7.31);
+      lit[n] = own < share(n + 1) ? familiar && own < familiar(n + 1) ? 2 : 1 : 0;
+    }
     return lit;
   }
 
@@ -58,14 +62,15 @@
   }
 
   var STAR = "attribute vec2 a_at,a_look;attribute float a_lit;uniform vec3 u_cam;uniform vec2 u_size,u_turn;" +
-    "uniform float u_px,u_front,u_wave,u_time;varying vec4 v;void main(){" +
+    "uniform float u_px,u_front,u_wave,u_time,u_split;varying vec4 v;void main(){" +
     "vec2 p=vec2(a_at.x*u_turn.x-a_at.y*u_turn.y,a_at.x*u_turn.y+a_at.y*u_turn.x)*u_cam.z+u_cam.xy;" +
     "gl_Position=vec4(p.x/u_size.x*2.-1.,1.-p.y/u_size.y*2.,0.,1.);" +
     "float s=a_look.y,h=fract(s*13.),behind=u_front-a_look.x;" +
-    "float on=a_lit*smoothstep(0.,.012,behind),flash=on*exp(-behind*15.);" +
+    "float on=min(a_lit,1.)*smoothstep(0.,.012,behind),flash=on*exp(-behind*15.);" +
     "float w=(a_look.x-u_wave)*8.,wave=exp(-w*w)*.8;" +
     "float shine=.84+.16*sin(u_time*(.5+s*1.6)+s*44.);" +
     "vec3 gold=mix(vec3(.93,.72,.32),vec3(1.,.95,.82),h*h);" +
+    "gold=mix(gold,mix(vec3(.36,.66,1.),vec3(.72,.88,1.),h*h),u_split*step(1.5,a_lit));" +
     "float lit=max(on,wave*.7*step(.35,fract(s*7.31)));" +
     "v=vec4(mix(vec3(.74,.67,.54),gold,lit),mix(.30+.44*fract(s*31.),.98,lit)*shine);" +
     "gl_PointSize=u_px*mix(1.05+.4*h,1.55+1.1*h+1.5*step(.94,fract(s*57.)),lit)*(1.+flash*1.9);}";
@@ -90,7 +95,7 @@
     var calm = root.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var gl = canvas.getContext("webgl", {alpha: false, antialias: false, depth: false, powerPreference: "low-power"});
     var flat = gl ? null : canvas.getContext("2d");
-    var width = 1, height = 1, ratio = 1, cam = {x: 0, y: 0, r: 10}, moves = [], front = 0, wave = -1, glow = 0, spin = 0, calmMarks = 1;
+    var width = 1, height = 1, ratio = 1, cam = {x: 0, y: 0, r: 10}, moves = [], front = 0, wave = -1, glow = 0, spin = 0, calmMarks = 1, parted = 0, familiar = null;
     var share = null, size = 0, marks = [], tools = null, seen = true, running = 0, last = 0, clock = 0, ambient = !calm;
 
     function program(vertex, ink) {
@@ -111,7 +116,7 @@
       if (!gl) return;
       var f = stars();
       tools = {star: program(STAR, STAR_INK), mark: program(MARK, MARK_INK), glow: program(GLOW, GLOW_INK),
-        at: buffer(f.at), look: buffer(f.look), lit: buffer(share ? litBy(share) : new Float32Array(COUNT)), marks: gl.createBuffer(), kinds: gl.createBuffer(),
+        at: buffer(f.at), look: buffer(f.look), lit: buffer(share ? litBy(share, familiar) : new Float32Array(COUNT)), marks: gl.createBuffer(), kinds: gl.createBuffer(),
         quad: buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]))};
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0.059, 0.047, 0.031, 1);
       loadMarks();
@@ -138,7 +143,7 @@
       }
       var s = tools.star;
       gl.useProgram(s.id); gl.uniform3fv(s.at.u_cam, zoom); gl.uniform2fv(s.at.u_size, view); gl.uniform2fv(s.at.u_turn, turn);
-      gl.uniform1f(s.at.u_px, px); gl.uniform1f(s.at.u_front, front); gl.uniform1f(s.at.u_wave, wave); gl.uniform1f(s.at.u_time, clock);
+      gl.uniform1f(s.at.u_px, px); gl.uniform1f(s.at.u_front, front); gl.uniform1f(s.at.u_wave, wave); gl.uniform1f(s.at.u_time, clock); gl.uniform1f(s.at.u_split, parted);
       feed(s.at.a_at, tools.at, 2); feed(s.at.a_look, tools.look, 2); feed(s.at.a_lit, tools.lit, 1);
       gl.drawArrays(gl.POINTS, 0, COUNT);
       if (marks.length) {
@@ -210,9 +215,11 @@
           cam.r = Math.exp(Math.log(from.r) + (Math.log(to.r) - Math.log(from.r)) * k);  // a zoom is felt as a ratio
         });
       },
-      know: function (by, words) { share = by; size = words || 0; if (gl && tools) { gl.bindBuffer(gl.ARRAY_BUFFER, tools.lit); gl.bufferData(gl.ARRAY_BUFFER, by ? litBy(by) : new Float32Array(COUNT), gl.DYNAMIC_DRAW); } wake(); },
+      know: function (by, words, same) { share = by; size = words || 0; familiar = same || null; if (gl && tools) { gl.bindBuffer(gl.ARRAY_BUFFER, tools.lit); gl.bufferData(gl.ARRAY_BUFFER, by ? litBy(by, familiar) : new Float32Array(COUNT), gl.DYNAMIC_DRAW); } wake(); },
       front: function (value) { front = value; wake(); },
       glow: function (to, ms) { var from = glow; return move(ms, function (t) { glow = from + (to - from) * t; }); },
+      // Gold for all, or the familiar words apart in blue.
+      split: function (to, ms) { var from = parted; return move(ms, function (t) { parted = from + (to - from) * t; }); },
       // The answered words give way to the 30 000 once the result is there.
       settle: function (to, ms) { var from = calmMarks; return move(ms, function (t) { calmMarks = from + (to - from) * t; }); },
       run: function (ms, tick) { return move(ms, tick); },
@@ -223,7 +230,7 @@
           move(5200, function (t) { wave = waving ? -0.3 + t * 1.7 : -1; }).then(next);
         })();
       },
-      mark: function (rank, yes, angle) { marks.push({rank: rank, yes: yes, angle: angle, born: calm ? -9 : clock}); loadMarks(); wake(); },
+      mark: function (rank, yes, angle, word) { marks.push({rank: rank, yes: yes, angle: angle, word: word, born: calm ? -9 : clock}); loadMarks(); wake(); },
       marks: function (list) { marks = list || []; loadMarks(); wake(); },
       drop: function (test) { marks = marks.filter(function (m) { return !test(m); }); loadMarks(); wake(); },
       at: place, radius: radius

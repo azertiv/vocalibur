@@ -516,7 +516,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .prose .race__words{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
 .race__words span{padding:4px 11px 6px;border:1px solid var(--line-strong);border-radius:10px;background:#2b2418;font:500 clamp(16px,4.3vw,19px)/1.2 var(--serif);color:var(--ink)}
 .race.is-pile .race__words{flex-wrap:nowrap;gap:0;padding:5px 0}
-.race.is-pile .race__words span{flex:none;margin-right:-17px;padding:4px 17px 6px 9px;border-color:#e9b85459;background:#3a2c14}
+.race.is-pile .race__words span{flex:none;margin-right:-15px;padding:4px 15px 6px 8px;font-size:clamp(14px,4vw,19px);border-color:#e9b85459;background:#3a2c14}
 .race.is-pile .race__words span:nth-child(odd){transform:rotate(-4deg)}
 .race.is-pile .race__words span:nth-child(even){transform:rotate(3.5deg) translateY(4px)}
 .race.is-chain .race__words{gap:8px 16px;overflow:clip}
@@ -584,7 +584,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .prose .pad li{margin:0;border-top:1px solid var(--line)}
 .pad li button{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:baseline;gap:12px;width:100%;min-height:42px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px;line-height:1.3}
 .pad li b{font:560 20px/1.2 var(--serif)}
-.pad li span{color:var(--ink-soft);transition:filter .25s}
+.pad li span{hyphens:auto;overflow-wrap:anywhere;color:var(--ink-soft);transition:filter .25s}
 .pad .is-review li:not(.is-seen) span{filter:blur(6px);user-select:none}
 .pad .is-review .pad__num{color:#3e6b8c}
 .prose .pad__say{margin-top:4px;padding:14px 0 12px;border-top:2px solid #e7b846;font:italic 500 21px/1.35 var(--serif);color:var(--ink)}
@@ -718,12 +718,14 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .is-live .drill .is-wrong details p{margin-left:0}
 .prose .drill__score{min-height:1.6em;font-weight:650;color:var(--green)}
 
-/* Word lists: a filter, a veil on the meaning, a printed sheet */
+/* Word lists: a filter, a veil on the meaning, their sheet as a PDF */
 .list{margin:26px 0 34px}
 .list__tools{position:sticky;top:68px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;margin:0 -8px 6px;padding:10px 8px;background:var(--header);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.list__tools button{min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:99px;background:var(--card);font-size:15px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.list__tools :is(button,a){min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:99px;background:var(--card);font-size:15px;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.list__tools a{display:inline-flex;align-items:center;text-decoration:none}
 .list__tools [aria-pressed="true"]{border-color:var(--amber);background:var(--amber-bright);color:#1d1507}
-.list__tools .list__hide{border-color:var(--amber);color:var(--amber-deep)}
+.list__tools .list__hide{border-color:var(--amber)}
+.list__tools .list__hide[aria-pressed="false"]{color:var(--amber-deep)}
 .prose .list__shown{margin:0 0 6px;font-size:14px;color:var(--ink-faint)}
 .prose .list table{margin:0 0 30px;font-size:16px}
 .list .say{padding:0;border:0;background:none;text-align:left;font:600 18px/1.35 var(--serif);color:var(--ink);cursor:default}
@@ -735,6 +737,51 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .is-hidden tr:not(.is-seen) .is-veil{color:transparent!important;text-shadow:none;user-select:none}
 .is-hidden tr:not(.is-seen) .is-veil *{color:transparent!important}
 .is-hidden tr:not(.is-seen) .is-veil{background:repeating-linear-gradient(135deg,var(--band-amber) 0 7px,transparent 7px 14px);cursor:pointer}
+/* The irregular verbs: find one, see what changes, see it at work */
+.list__find{display:block;width:100%;min-height:52px;margin:0 0 4px;padding:0 18px;border:1px solid var(--line-strong);border-radius:16px;background:var(--card);font:500 17px var(--sans);color:var(--ink);-webkit-appearance:none;appearance:none}
+.list__find::placeholder{color:var(--ink-faint)}
+.is-empty .table-scroll{display:none}
+.verbs:not(.lex) td em{color:var(--amber-deep);font-weight:600}
+.verbs__ex{display:none}
+.has-examples .verbs:not(.lex) :is(thead,tbody){display:block}
+.has-examples .verbs:not(.lex) tr{display:grid;grid-template-columns:2.6em 1.15fr 1fr 1.05fr 1fr 4.4em;border-bottom:1px solid var(--line)}
+.has-examples .verbs:not(.lex) tr[hidden]{display:none}
+.has-examples .verbs:not(.lex) :is(th,td){border:0;width:auto!important}
+.has-examples .verbs:not(.lex) tbody .verbs__ex{display:block;grid-column:2/-1;padding-top:0;font:italic 400 17px/1.4 var(--serif);color:var(--ink-soft)}
+.verbs__ex b{font-weight:650;color:var(--ink)}
+html:lang(en) .has-examples .verbs:not(.lex) tr{grid-template-columns:2.6em 1.2fr 1fr 1fr 4.4em}
+/* Families: one strand per sound, its verb written large */
+.fig--families .fig__tabs{display:grid;grid-template-columns:repeat(6,1fr)}
+.fig--families .fig__tabs button{padding:0 4px;font-family:var(--serif);font-size:18px}
+.fig--families .fig__tabs small{font:600 13px var(--sans);opacity:.7}
+.family{margin-top:26px}
+.prose .family h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;font:560 25px/1.2 var(--serif);color:var(--ink)}
+.family h3 small{flex:none;font:500 14px var(--sans);color:var(--ink-faint)}
+.prose .family__rule{margin-top:5px;font-size:16px;color:var(--ink-soft)}
+.strand{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.prose .strand__name{margin-bottom:8px;font-size:14px;color:var(--ink-faint)}
+.prose .strand__forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font:500 clamp(18px,5.6vw,34px)/1.2 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.strand__forms em{font-style:normal;color:var(--amber-bright);text-shadow:0 0 22px #f0b44099}
+.strand.is-new .strand__forms span{animation:kwic-is .3s ease-out both}
+.strand.is-new .strand__forms span:nth-child(2){animation-delay:70ms}
+.strand.is-new .strand__forms span:nth-child(3){animation-delay:140ms}
+.prose .strand__sense{min-height:1.5em;font-size:16px;color:var(--ink-soft)}
+.strand__sense:empty{display:none}
+.prose .strand__words{display:flex;flex-wrap:wrap;gap:6px;margin:12px -4px 0}
+.strand__words button{min-height:40px;padding:0 12px;border:1px solid var(--line-strong);border-radius:99px;background:none;font:500 17px var(--serif);color:var(--ink-soft)}
+.strand__words [aria-pressed="true"]{border-color:var(--amber-bright);color:var(--amber-bright)}
+.prose .fig__line{min-height:1.5em;font:italic 18px/1.4 var(--serif);color:var(--ink-soft)}
+.drill__score:has(+.drill__more){margin:4px 0 10px}
+.drill__more{width:100%;min-height:52px;margin:0;border:1px solid var(--amber);border-radius:16px;background:var(--card);font-size:17px;color:var(--amber-deep)}
+/* What spelling does not say: a form, its sound, a rhyme */
+.prose .ears{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 30px;padding:0;list-style:none}
+.prose .ears li{position:relative;margin:0;padding:13px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.ears .say{display:block;width:100%;padding:0;border:0;background:none;text-align:left;font:600 25px/1.25 var(--serif);color:var(--ink)}
+.ears .say::before{content:"";position:absolute;inset:0}
+.ears span{font-size:16px;color:var(--ink-soft)}
+.ears i{font-style:normal;color:var(--ink-faint)}
+.ears em{font:600 17px var(--serif);color:var(--amber-deep)}
+.ears small{position:absolute;top:18px;right:16px;font-size:14px;color:var(--ink-faint)}
 /* The journal's lists: a word and its example, its meaning, its frequency as a bar. A phone gives the
    example the whole width; thirty rows show first, the page goes on underneath. */
 .prose .list .lex{table-layout:fixed}
@@ -748,7 +795,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .lex__trap{margin-top:3px}
 .lex__trap i{margin-right:.5em;font-style:normal}
 .lex small{hyphens:none}
-.lex .say i{font:14px var(--sans);color:var(--amber)}
+.lex .say i{font:14px var(--sans);color:var(--amber-deep)}
 .lex--plain caption{padding-left:0;font:560 23px/1.2 var(--serif)}
 .lex__twins{display:block}
 .lex .lex__twins small{display:inline-block;min-width:4.6em;margin:0}
@@ -764,7 +811,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .lex__scene[aria-expanded="true"]{color:var(--amber-deep)}
 .list__more{display:none;width:100%;min-height:52px;border:1px solid var(--amber);border-radius:16px;background:var(--card);font-size:17px;font-weight:650;color:var(--amber-deep)}
 @media screen{
-  .js .is-folded--rows .lex~.lex,.js .is-folded--rows .lex tbody tr:nth-child(n+31),.js .is-folded--tables .lex:nth-of-type(n+5){display:none}
+  .js .is-folded--rows .lex~.lex,.js .is-folded--rows tbody tr:nth-child(n+31),.js .is-folded--tables .lex:nth-of-type(n+5){display:none}
   .js .is-folded .list__more{display:block}
   .js .is-folded .lex,.prose .list .is-shut{margin-bottom:0}
   .is-shut :is(thead,tbody){display:none!important}
@@ -786,13 +833,23 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
   .lex--plain tbody th>*{grid-column:1}
   .lex tbody td:last-child{grid-area:1/3/span 3/auto}
   .lex--plain tbody td:last-child{grid-area:1/2/span 3/auto}
+  .prose .lex .lex__line td:last-child{grid-area:1/1/auto/-1;padding:2px 0 0}
   .lex__forms{margin:0}
   .lex__bar{align-self:start;margin:6px 0 2px}
   .lex tbody th>small{grid-area:4/2/auto/-1;margin-top:3px}
   .lex--plain tbody th>small{grid-area:4/1/auto/-1}
 }
 .list__level{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink-faint);white-space:nowrap}
-.print-head{display:none}
+@media (max-width:639px){
+  .prose .ears{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .prose .ears li{padding:11px 13px 12px}
+  .ears small{display:none}
+  .ears i{display:block}
+  .has-examples .verbs:not(.lex) tr,html:lang(en) .has-examples .verbs:not(.lex) tr{grid-template-columns:1.2fr 1fr 1fr 1fr}
+  html:lang(en) .has-examples .verbs:not(.lex) tr{grid-template-columns:1.2fr 1fr 1fr}
+  .has-examples .verbs:not(.lex) tbody .verbs__ex{grid-column:1/-1}
+  .fig--families .fig__tabs{grid-template-columns:repeat(3,1fr)}
+}
 @media (max-width:639px){.quiz{margin-inline:-8px;padding:20px 18px 22px}.list__tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-24px;padding-inline:24px}.list__tools::-webkit-scrollbar{display:none}}
 
 .sources{margin-top:46px;padding-top:24px;border-top:1px solid var(--line)}
@@ -923,7 +980,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 /* Vocabulary size test: a sky of 30 000 words (sky.js). Night in both themes; the page's own
    colours come back after the result. Each view keeps an empty box, the « stage », where the sky goes. */
 .sizetest-page{padding-bottom:72px}
-.sky,.plate{--paper:#14110c;--card:#221d15;--ink:#f0e8d7;--ink-soft:#c8bda6;--ink-faint:#a39883;--line:#ffffff1f;--line-strong:#ffffff3d;--amber:#e6b450;--amber-bright:#e9b854;--amber-deep:#e6b450;--focus:#8db8d6;color:var(--ink)}
+.sky,.plate{--paper:#14110c;--card:#221d15;--ink:#f0e8d7;--ink-soft:#c8bda6;--ink-faint:#a39883;--line:#ffffff1f;--line-strong:#ffffff3d;--amber:#e6b450;--amber-bright:#e9b854;--amber-deep:#e6b450;--amber-wash:#5c4618;--focus:#8db8d6;color:var(--ink)}
 .sky{position:relative;height:calc(100svh - 68px);min-height:590px;max-height:900px;overflow:hidden;background:#0f0c08;scroll-margin-top:68px;isolation:isolate}
 .sky__canvas,.sky__rings{position:absolute;inset:0;width:100%;height:100%}
 .sky__canvas{touch-action:pan-y;outline-offset:-4px}
@@ -935,6 +992,7 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .ring text{fill:#f0e8d7;font:700 13px var(--sans);text-anchor:middle}
 .ring--probe circle{stroke:#fff0c8;stroke-opacity:.95;stroke-width:1.6}
 .ring--year circle{stroke:#e9b854;stroke-opacity:.95;stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round}
+.ring--range path{fill:#e9b854;fill-opacity:.15;stroke:#e9b854;stroke-opacity:.5;stroke-width:1}
 .ring--challenge circle{stroke:#9ac4e3;stroke-opacity:.95;stroke-width:1.6;stroke-dasharray:5 6}
 .ring--challenge rect{stroke:#9ac4e3;stroke-opacity:.95}
 .ring--challenge text{fill:#9ac4e3}
@@ -947,7 +1005,14 @@ html:not(.js) .fig__plot,html:not(.js) .fig__nights,html:not(.js) .fig__city{dis
 .sky__dare{margin-bottom:12px;font-size:17px;font-weight:650;line-height:1.4;color:#9ac4e3}
 .sky__start{min-height:56px;margin:24px 0 14px;padding:14px 30px;border-radius:14px;background:var(--amber-bright);color:#1d1507;font-size:18px;touch-action:manipulation}
 .sky__start:hover{background:#fff0c8;color:#1d1507}
-html:not(.js) .sky__start{display:none}
+html:not(.js) :is(.sky__start,.sky__choice){display:none}
+/* Two lengths of the same test */
+.sky__choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 14px}
+.sky__choice .button{display:block;margin:0;padding:13px 14px 14px;border-radius:16px;text-align:left}
+.sky__choice b{display:block;font-size:18px;line-height:1.25}
+.sky__choice span{display:block;margin-top:3px;font-size:14px;font-weight:500;line-height:1.35}
+.sky__choice .sky__quiet{color:var(--ink)}
+.sky__choice .sky__quiet span{color:var(--ink-soft)}
 .sky__quiet{min-height:56px;border-radius:14px;background:#ffffff17;color:var(--ink)}
 .sky__quiet:hover{background:#ffffff2b;color:var(--ink)}
 .sky__question{pointer-events:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
@@ -968,6 +1033,20 @@ html:not(.js) .sky__start{display:none}
 .sky__answers [data-yes]:active,.sky__answers [data-yes].is-near{background:var(--amber-bright);color:#1d1507}
 .sky__answers [data-no]:active,.sky__answers [data-no].is-near{background:#9ac4e3;border-color:#9ac4e3;color:#0f1a22}
 @media (hover:hover){.sky__answers [data-yes]:hover{background:var(--amber-bright);color:#1d1507}.sky__answers [data-no]:hover{border-color:#9ac4e3;color:#9ac4e3}}
+/* A meaning asked back */
+.sky__meanings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}
+.sky__meanings:lang(en){grid-template-columns:1fr}
+.sky__meanings button{min-height:56px;padding:9px 12px;border:1.5px solid var(--line-strong);border-radius:14px;background:#1b1710d9;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s}
+.sky__meanings .is-none{grid-column:1/-1;min-height:44px;border-color:transparent;background:none;color:var(--ink-soft)}
+.sky__meanings .is-right{border-color:var(--amber-bright);background:var(--amber-bright);color:#1d1507}
+.sky__meanings .is-wrong{border-color:#9ac4e3;color:#9ac4e3}
+@media (hover:hover){.sky__meanings button:not(.is-right,.is-wrong):hover{border-color:var(--ink)}.sky__meanings .is-none:hover{color:var(--ink)}}
+.sky [hidden]{display:none}
+.sky__meanings:not([hidden])~.sky__small{display:none}
+.sky__split{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:6px 15px;border:1px solid var(--line-strong);border-radius:20px;background:#1b1710d9;font-size:15px;font-weight:600;-webkit-tap-highlight-color:transparent}
+.sky__split::before{content:"";width:9px;height:9px;border-radius:50%;background:#8fc3ff;box-shadow:0 0 9px #8fc3ff}
+.sky__split[aria-pressed="true"]{border-color:#8fc3ff;background:#8fc3ff;color:#0d1722}
+.sky__split[aria-pressed="true"]::before{background:#0d1722;box-shadow:none}
 .sky__score{outline:none}
 .sky__score>p:not([class]){font:500 21px/1.3 var(--serif);color:var(--ink-soft)}
 .sky__score>.sky__count{margin-top:2px;font:560 clamp(84px,24vw,140px)/1 var(--serif);letter-spacing:-.055em;color:var(--amber-bright);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 0 44px #e9b85457}
@@ -975,7 +1054,9 @@ html:not(.js) .sky__start{display:none}
 .sky__level{display:inline-block;font-size:14px;font-weight:650;color:var(--ink)}
 .sky__probe{font-size:16px;font-weight:600;line-height:1.4;color:var(--ink)}
 .sky__pace{display:block;margin-top:12px;font-size:15px;line-height:1.4;color:var(--ink-soft)}
-.sky__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sky__actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
+.sky__score [data-range]{font-size:15px;color:var(--ink-soft)}
+.sky__tools>.sky__split{margin:22px 0 0}
 .sky__actions .button{margin:0}
 .sky__score .sky__small,.sky__score .sky__level,.sky__tools{transition:opacity .5s}
 .is-counting .sky__score .sky__small,.is-counting .sky__score .sky__level,.is-counting .sky__tools{opacity:0}
@@ -987,10 +1068,11 @@ html:not(.js) .sky__start{display:none}
 /* Phone: the sky above the thumbs */
 @media (max-width:899px){
   .sky__intro{padding-top:26px}
-  /* A sunrise: the centre on the lower edge, as wide as the text above leaves room for. */
-  .sky__intro .sky__stage{--text:390px;position:absolute;left:50%;bottom:0;width:min(152vw,calc((100svh - 68px - var(--text))*2));min-width:300px;aspect-ratio:1;transform:translate(-50%,50%)}
-  .sky__intro:has(.sky__dare) .sky__stage{--text:450px}
-  .sky__intro .sky__text{position:relative;z-index:1;max-width:560px;margin:0 auto}
+  /* A sunrise: the centre on the lower edge, its top just under the text, whatever the text's length. */
+  .sky__intro{display:flex;flex-direction:column}
+  .sky__intro .sky__text{position:relative;z-index:1;width:100%;max-width:560px;margin:0 auto}
+  .sky__rise{position:relative;flex:1;min-height:0;margin-top:14px}
+  .sky__intro .sky__stage{position:absolute;left:50%;top:0;height:200%;min-height:300px;aspect-ratio:1;transform:translateX(-50%)}
   .sky__question,.sky__result{display:flex;flex-direction:column;text-align:center}
   .sky__question .sky__stage{flex:1;min-height:0;margin:14px 0 6px}
   .sky__panel{padding-bottom:max(16px,env(safe-area-inset-bottom))}
@@ -998,14 +1080,18 @@ html:not(.js) .sky__start{display:none}
   .sky__score{padding-top:16px}
   .sky__score>p:not([class]){font-size:19px}
   .sky__score>.sky__count+p{font-size:22px}
-  .sky__result .sky__stage{flex:1;min-height:0;margin:10px -10px}
-  .sky__tools{max-width:460px;width:100%;margin:0 auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  /* The number, the sky and the next step fit the first screen; the rest of the night follows below. */
+  .sky[data-state="result"]{height:auto;max-height:none}
+  .sky__result{position:relative}
+  .sky__result .sky__stage{flex:none;height:clamp(240px,calc(100svh - 372px),84vw);margin:10px -10px 8px}
+  .sky__tools>.sky__split{margin:16px auto 0}
+  .sky__tools{max-width:460px;width:100%;margin:0 auto;padding-bottom:22px}
   .sky__probe{min-height:2.8em;display:grid;place-items:center}
-  .sky__pace{margin-top:4px}
-  .sky__actions{margin-top:6px;flex-wrap:nowrap}
+  .sky__pace{margin-top:12px}
+  .sky__actions{margin:8px 0 6px;flex-wrap:nowrap}
   .sky__actions .button{flex:1;padding:12px 8px;font-size:16px}
 }
-@media (max-width:899px) and (max-height:700px){.sky h1{font-size:32px}.sky__lead{font-size:16px}.sky__start{min-height:50px;margin:18px 0 10px}.sky__score>.sky__count{font-size:76px}.sky__actions .button{min-height:48px}}
+@media (max-width:899px) and (max-height:700px){.sky h1{font-size:32px}.sky__lead{font-size:16px}.sky__choice{margin:16px 0 10px}.sky__choice .button{padding-block:10px 11px}.sky__score>.sky__count{font-size:76px}.sky__actions .button{min-height:48px}}
 @media (pointer:coarse){.sky__question .sky__panel>.sky__small{display:none}}
 body:has(.sky:not([data-state="intro"])) .lang-offer{display:none}
 /* Computer: the words on the left, the whole sky on the right */
@@ -1022,7 +1108,43 @@ body:has(.sky:not([data-state="intro"])) .lang-offer{display:none}
 .sizetest-after h2{font-size:32px}
 .sizetest-after h2+p{margin-top:10px;font-size:17px}
 .sizetest-after>section{margin-top:52px}
-.sizetest-after__fakes{padding:16px 18px;border-radius:14px;background:var(--band-amber);color:var(--ink)}
+/* What the answers are worth: one mark per invented word, one per meaning asked */
+.trust{display:grid;gap:14px;padding:24px 26px 26px;border-radius:20px;background:var(--band-amber)}
+.sizetest-after .trust{margin-top:0}
+.sizetest-after .trust h2{font-size:26px}
+.sizetest-after .trust h2+p{margin-top:0}
+.trust__verdict{font-size:17px;font-weight:650;color:var(--ink)}
+.trust div p{margin-top:7px;font-size:16px;line-height:1.45}
+.trust__marks{display:flex;flex-wrap:wrap;gap:7px}
+.trust__marks i{width:14px;height:14px;border-radius:50%;background:var(--amber-bright)}
+.trust__marks .is-bad{background:none;box-shadow:inset 0 0 0 2.5px #3f7296}
+/* The range closing in, answer after answer */
+.prose .path{margin:30px 0 34px;padding:24px 26px 24px;border:0;border-radius:20px;background:linear-gradient(#1f1910,#15110b);box-shadow:inset 0 0 0 1px #ffffff12,0 20px 34px -22px #2a1c06b3;font:16px/1.5 var(--sans)}
+.prose .path h3{margin:0;font-size:24px;color:var(--ink)}
+.prose .path p{margin-top:8px;color:var(--ink-soft);font-size:16px}
+.path svg{display:block;width:100%;height:260px;margin-top:14px;touch-action:pan-y;cursor:crosshair;outline-offset:6px}
+.path .grid{stroke:#ffffff17}
+.path text{fill:#a39883;font:600 12.5px var(--sans);font-variant-numeric:tabular-nums}
+.path .area{fill:#e9b854;fill-opacity:.2}
+.path .line{fill:none;stroke:#e9b854;stroke-width:2.5;stroke-linejoin:round}
+.path .yes{fill:#e9b854}.path .no{fill:#7fb2d8}.path .fake{fill:#8c8271}
+.path .hand{stroke:#f0e8d7;stroke-opacity:.55}
+.path .dot{fill:#fff0c8;stroke:#15110b;stroke-width:2}
+.path figcaption{margin-top:12px;font-size:17px;font-weight:650;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
+.prose .path .path__key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:4px;font-size:14px}
+.path__key span{display:inline-flex;align-items:center;gap:7px}
+.path__key span::before{content:"";width:9px;height:9px;border-radius:50%;background:#e9b854}
+.path__key .path__no::before{background:#7fb2d8}
+.path__key .path__fake::before{background:#8c8271}
+html:not(.js) .path{display:none}
+/* The four things the test does, numbered like the steps they are */
+.prose .how{margin:22px 0 0;padding:0;list-style:none;counter-reset:how}
+.prose .how li{position:relative;margin:0;padding:0 0 18px 52px;counter-increment:how}
+.prose .how li::before{content:counter(how);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:#1a150d;color:#e9b854;font:600 17px/34px var(--sans);text-align:center}
+.prose .how li:not(:last-child)::after{content:"";position:absolute;left:16.5px;top:40px;bottom:6px;width:1px;background:var(--line-strong)}
+.prose .sizes canvas{width:46px;height:46px;margin-right:14px;vertical-align:middle}
+.prose .sizes :is(th,td){vertical-align:middle}
+.prose .tests tbody tr:first-child :is(th,td){background:var(--band-amber)}
 /* Reading with N words */
 .reader{margin-top:20px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
 .reader__tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -1143,12 +1265,14 @@ html:not(.js) .reader__tabs{display:none}
 .book__art{display:block;width:100%;height:100%;max-height:104px;fill:none;stroke:var(--book-ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .book__art .fill{fill:var(--book-ink);stroke:none}
 .book__art .thin{stroke-width:2;opacity:.75}
+.book__art .fold{stroke:var(--book);stroke-width:2.200;stroke-linecap:butt}
 .book__art .dash{stroke-dasharray:4 5;stroke-width:2.4}
 .book__label{display:flex;flex-direction:column;gap:6px;flex:none;margin:6px 10px 11px 17px;padding:10px 11px 9px;border-radius:4px;background:var(--label)}
 .book__title{font:560 14.5px/1.22 var(--serif);color:var(--label-ink);overflow-wrap:break-word}
 .book__meta{font-size:11.5px;font-weight:600;color:#6e6658}
 .book--large .book__face{height:40%;padding:22px 20px 4px 30px}
 .book--large .book__label{margin:8px 14px 16px 24px;padding:14px 15px 12px}
+html[lang="de"] .book:not(.book--large) .book__title{font-size:13.4px;letter-spacing:-.01em;hyphens:auto;hyphenate-limit-chars:12 6 5;-webkit-hyphenate-limit-before:6;-webkit-hyphenate-limit-after:5}
 .book--large .book__title{font-size:18.5px}
 .bookcase{display:grid;grid-template-columns:repeat(auto-fill,var(--book-w));grid-auto-rows:var(--book-h);column-gap:24px;row-gap:var(--shelf-gap);margin:0;padding:0 0 14px;list-style:none;
   background:repeating-linear-gradient(to bottom,transparent 0 var(--book-h),var(--plank-edge) var(--book-h) calc(var(--book-h) + 2px),var(--plank) calc(var(--book-h) + 2px) calc(var(--book-h) + 12px),transparent calc(var(--book-h) + 12px) calc(var(--book-h) + var(--shelf-gap)))}
@@ -1377,6 +1501,19 @@ html:not(.js) .reader__tabs{display:none}
   .words__head{grid-template-columns:minmax(0,1fr)}
   .prose table{table-layout:fixed;width:100%}
   .prose th.narrow{width:5.6em}
+  .prose .sizes canvas{display:block;margin:0 0 6px}
+  /* Each test on its own card: four columns do not fit a phone. */
+  .prose .table-scroll:has(.tests){overflow:visible}
+  .prose .tests,.prose .tests :is(tbody,tr,th,td){display:block;width:auto}
+  .prose .tests thead{display:none}
+  .prose .tests tr{padding:14px 16px 15px}
+  .prose .tests tr+tr{border-top:1px solid var(--line)}
+  .prose .tests tbody tr:first-child{background:var(--band-amber)}
+  .prose .tests tbody tr:first-child :is(th,td){background:none}
+  .prose .tests tbody :is(th,td){padding:0!important;border:0;font-size:16px!important}
+  .prose .tests tbody th{margin-bottom:5px;font-size:18px!important}
+  .prose .tests td{display:grid;grid-template-columns:8.2em 1fr;gap:10px;margin-top:3px}
+  .prose .tests td::before{content:attr(data-label);font-size:14px;color:var(--ink-faint)}
   .prose .levels th:first-child{width:19%}
   .prose .levels :is(th,td):nth-child(2){width:17%}
   .prose .levels :is(th,td):nth-child(3){width:21%}
@@ -1390,7 +1527,8 @@ html:not(.js) .reader__tabs{display:none}
   .prose .verbs:not(.lex) thead th{font-size:14px}
   .prose .verbs:not(.lex) thead th:nth-child(2){width:29%}
   .prose .verbs:not(.lex) th[scope=row]{font-size:clamp(13px,4vw,17px)}
-  .prose .verbs:not(.lex) .say{font-size:inherit}
+  .prose .verbs:not(.lex) .say{font-size:inherit;white-space:nowrap}
+  .has-voice .verbs:not(.lex) .say::after{width:11px;margin-left:4px}
   .prose .verbs:not(.lex) td[lang]{font-size:clamp(12.5px,3.84vw,16px);hyphens:manual}
   .prose .verbs:not(.lex) .verbs__sense{font-size:clamp(13px,3.7vw,15px);hyphenate-limit-chars:8 3 3;-webkit-hyphenate-limit-before:3;-webkit-hyphenate-limit-after:3}
   .doc p,.doc li,.doc td{overflow-wrap:anywhere;hyphens:auto}
@@ -1512,7 +1650,6 @@ html:not(.js) .reader__tabs{display:none}
   .chooser{padding:44px 16px}
 }
 @media (max-width:640px){
-  html[lang="de"] .book__title{hyphens:auto}
   .lib-index ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
 }
 @media (max-width:520px){
@@ -1542,46 +1679,37 @@ html:not(.js) .reader__tabs{display:none}
   .brand b::after{background:Highlight}
   .app-screen{outline:1px solid CanvasText}
 }
+/* The printed sheet of a list (sheets.py), just above it: its first two pages, fanned */
+.prose .sheet{display:grid;grid-template-columns:238px minmax(0,1fr);align-items:center;gap:34px;margin:34px -24px 30px;padding:0 30px 0 26px;overflow:hidden;border:1px solid var(--line-strong);border-radius:20px;background:linear-gradient(100deg,var(--band-amber),var(--card) 72%);color:var(--ink);text-decoration:none}
+.sheet__fan{position:relative;height:262px}
+.sheet__fan img{position:absolute;top:26px;left:12px;width:196px;height:auto;border-radius:3px;background:#fff;box-shadow:0 1px 2px #0003,0 14px 26px -12px #2a1c0699;transform:rotate(-3deg);transform-origin:50% 100%;transition:transform .3s}
+.sheet__fan img:not(:last-child){left:36px;top:34px;transform:rotate(5deg)}
+.sheet__text{display:grid;justify-items:start;gap:8px;padding:26px 0}
+.sheet__text strong{font:560 25px/1.2 var(--serif)}
+.sheet__text>span{font-size:16px;line-height:1.5;color:var(--ink-soft)}
+.sheet__text .button{margin-top:8px;font-style:normal}
+.sheet__text small{font-size:14px;color:var(--ink-faint)}
+@media (hover:hover){.sheet:hover .sheet__fan img:last-child{transform:rotate(-5deg)}.sheet:hover .sheet__fan img:not(:last-child){transform:rotate(8deg)}}
+@media (max-width:639px){.prose .sheet{grid-template-columns:minmax(0,1fr);gap:0;margin-inline:-14px;padding:0 20px}.sheet__fan{height:190px;width:238px;margin-inline:auto;overflow:visible}.sheet__text{position:relative;margin-inline:-20px;padding:20px 20px 22px;background:var(--card);box-shadow:0 -1px 0 var(--line-strong)}.sheet__text .button{width:100%}.sheet__text small{justify-self:center}}
+/* All the sheets, among the journal's shelves */
+.sub-print{--book:var(--ink)}
+.rack ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:34px 24px;margin:0;padding:4px 0 0;list-style:none}
+.rack a{display:grid;align-content:start;gap:4px;text-decoration:none;color:var(--ink)}
+.rack img{width:100%;height:auto;margin-bottom:10px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px #0000000f,0 1px 2px #0002,0 14px 24px -14px #2a1c0680;transition:transform .2s}
+.rack strong{font:560 17px/1.25 var(--serif)}
+.rack small{font-size:14px;color:var(--ink-faint)}
+@media (hover:hover){.rack a:hover img{transform:translateY(-5px)}}
+@media (max-width:760px){.rack ul{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(42%,190px);gap:16px;margin-inline:-24px;padding:4px 24px 22px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px;scrollbar-width:none}.rack ul::-webkit-scrollbar{display:none}.rack li{scroll-snap-align:start}}
+/* Any page on paper: its text and its tables, without what one touches */
 @media print{
-  .site-header,.site-footer,.download,.quiz-invitation{display:none}
-  body{background:#fff;color:#000}
-  .article-plate figcaption,.fig,.quiz,.list__tools,.list__shown,.drill__score{display:none}
-  /* « Print the sheet »: the lists alone, in three columns */
-  @page{margin:11mm}
-  .print-list body>:not(main),.print-list .article>:not(.prose),.print-list .prose>:not(.list){display:none!important}
-  .print-list .article,.print-list .prose{max-width:none;margin:0;padding:0;font-size:8.5pt;line-height:1.25;color:#000}
-  .print-list .list{margin:0}
-  .print-list .print-head{display:block;margin:0 0 3mm;font:600 11pt var(--serif);color:#000}
-  .print-list .list+.list .print-head{display:none}
-  .print-list .list table,.print-list .list tbody{display:block;margin:0;font-size:8.5pt}
-  .print-list .list thead,.print-list .list caption{display:none}
-  .print-list .list tbody{columns:3;column-gap:6mm}
-  .print-list .list tr{display:flex;gap:2mm;padding:.7mm 0;border-bottom:.2pt solid #bbb;break-inside:avoid}
-  .print-list .list th,.print-list .list td{flex:1;min-width:0;padding:0;border:0;color:#000}
-  .print-list .list td.verbs__n,.print-list .list .list__level,.print-list .list .verbs__level{flex:none;width:auto;font-size:7pt}
-  .print-list .list .say{font-size:9pt}
-  .print-list .say::after{display:none}
-  .print-list .list td small{display:inline-block;margin-left:1mm;font-size:7pt}
-  .print-list .list small{font-size:7.5pt;color:#333}
-  .print-list .lex th small,.print-list .lex__bar,.print-list .lex__key,.print-list .lex__pos{display:none!important}
-  .print-list .lex .verbs__n{width:1.9em!important}
-  .print-list .list .lex td:last-child{font-size:8pt;line-height:1.25}
-  .print-list .list .lex caption{display:block;margin:3mm 0 1mm;padding:0;font:600 9pt var(--serif);color:#000;text-align:left}
-  .print-list .lex__forms{margin-left:1mm;font-size:7pt}
-  .print-list .lex caption{break-after:avoid}
-  .print-list .list:has(.lex__scene) tbody tr{padding:.4mm 0}
-  .print-list .lex .lex__scene{min-height:0;padding:0 0 .5mm;border-bottom:.6pt solid #000;color:#000}
-  .print-list .lex__scene small,.print-list .lex__scene::after{display:none}
-  /* The month: fifteen days a page, so that the thirty hold on the two sides of one sheet */
-  .print-list .list:has(.lex--day){columns:3;column-gap:7mm}
-  .print-list .list:has(.lex--day) .print-head{column-span:all}
-  .print-list .list .lex--day{break-inside:avoid;padding-bottom:1.8mm}
-  .print-list .list .lex--day tbody{columns:1}
-  .print-list .list .lex--day tr{padding:.25mm 0}
-  .print-list .list .lex--day th,.print-list .list .lex--day td:last-child{font-size:7.6pt;line-height:1.1}
-  .print-list .list .lex--day caption{margin:0 0 .3mm;line-height:1.15;border-bottom:.6pt solid #000}
-  .print-list .list .lex--day .say{display:block;font-size:8.2pt;line-height:1.08}
-  .print-list .list .lex--day th:not(.lex__line){flex:0 0 36%}
-  .print-list .list .lex--day .lex__line{border:0;font-style:italic}
-  html.print-list,.print-list body{background:#fff!important}
+  @page{margin:16mm 15mm}
+  html,body{background:#fff!important;color:#000}
+  .skip-link,.lang-offer,.site-header,.site-footer,.breadcrumb,.download,.quiz-invitation,.article-plate,.article-head__book,.fig,.quiz,.sheet,.try,.related,.list__tools,.list__shown,.list__more,.drill__score{display:none!important}
+  .article,.prose{max-width:none;margin:0;padding:0;font-size:11pt;color:#000}
+  .say::after{display:none!important}
+  .list table{font-size:10pt!important}
+  thead{display:table-header-group}
+  details::details-content{content-visibility:visible;height:auto;opacity:1}
+  tr,details,.tldr{break-inside:avoid}
+  h2,h3,caption{break-after:avoid}
 }

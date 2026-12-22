@@ -385,7 +385,7 @@
 
   /* Type the missing word in place of « ___ » */
   kinds.drill = function (box, ui) {
-    box.querySelectorAll("li").forEach(function (item) {
+    function wake(item) {
       var line = item.querySelector("span"), answer = item.querySelector("details p"), details = item.querySelector("details"), parts = line.textContent.split("___");
       if (parts.length < 2) return;
       var input = make("input"), right = answer.textContent.split("/").map(plain), long = Math.max.apply(null, right.map(function (r) { return r.length; }));
@@ -408,21 +408,65 @@
         check(true);
         if (item.className === "is-right") { var after = item.nextElementSibling && item.nextElementSibling.querySelector("input"); if (after) after.focus(); }
       });
-    });
+    }
     var out = make("p", "drill__score"); out.setAttribute("role", "status"); box.after(out);
+    box.querySelectorAll("li").forEach(wake);
+    /* The verbs' own examples: ten others, as often as one likes, the common verbs first */
+    var pool = verbs().filter(function (verb) { return verb.line; }), left = [], again;
+    if (!pool.length) return;
+    again = make("button", "button drill__more", ui.more); again.type = "button"; out.after(again);
+    again.addEventListener("click", function () {
+      if (left.length < 10) left = shuffled(pool.slice(0, 80)).concat(shuffled(pool.slice(80)));
+      box.querySelectorAll("li").forEach(function (item) {
+        var verb = left.shift(), details = item.querySelector("details"), line = make("span");
+        line.lang = "en"; line.textContent = verb.line.replace(verb.form, "___ (" + verb.base + ")");
+        item.querySelector("span").replaceWith(line); item.className = ""; details.open = false;
+        details.querySelector("p").textContent = verb.forms.filter(function (one) { return one.split("/").indexOf(verb.form) >= 0; })[0] || verb.form;
+        wake(item);
+      });
+      out.textContent = ""; box.querySelector("input").focus({preventScroll: true}); box.scrollIntoView({block: "nearest", behavior: "smooth"});
+    });
   };
 
-  /* The three forms of an irregular verb, from the page's own tables */
+  /* The irregular verbs, read in the page's own list */
+  function verbs() {
+    return Array.prototype.map.call(document.querySelectorAll("table.verbs:not(.lex) tbody tr"), function (row) {
+      var cells = row.querySelectorAll("[lang=en]"), sense = row.querySelector(".verbs__sense"), line = row.querySelector(".verbs__ex");  // the verb, its two forms
+      function form(cell) { return cell.textContent.replace(/ /g, ""); }
+      return {base: cells[0].textContent, past: form(cells[1]), participle: form(cells[2]), forms: [form(cells[1]), form(cells[2])], marked: [cells[0].innerHTML, cells[1].innerHTML, cells[2].innerHTML],
+        said: cells[0].dataset.say, fam: row.dataset.fam, sense: sense ? sense.textContent : "", line: line ? line.textContent : "", form: line ? line.querySelector("b").textContent : ""};
+    });
+  }
+
+  /* The families: one at a time; in each strand, one verb written large, the others a touch away */
+  kinds.families = function (box) {
+    var all = {}, tabs = box.querySelectorAll("[data-family]");
+    verbs().forEach(function (verb) { all[verb.base] = verb; });
+    function turn(name) {
+      tabs.forEach(function (tab) { tab.setAttribute("aria-pressed", String(tab.dataset.family === name)); });
+      box.querySelectorAll("[data-panel]").forEach(function (panel) { panel.hidden = panel.dataset.panel !== name; });
+    }
+    tabs.forEach(function (tab) { tab.addEventListener("click", function () { turn(tab.dataset.family); }); });
+    box.querySelectorAll("[data-strand]").forEach(function (strand) {
+      var words = strand.querySelectorAll("[data-verb]"), forms = strand.querySelectorAll(".strand__forms span"), sense = strand.querySelector(".strand__sense");
+      words.forEach(function (word) { word.addEventListener("click", function () {
+        var verb = all[word.dataset.verb];
+        words.forEach(function (one) { one.setAttribute("aria-pressed", String(one === word)); });
+        forms.forEach(function (form, i) { form.innerHTML = verb.marked[i].split(" / ")[0]; });
+        sense.textContent = verb.sense; strand.classList.remove("is-new"); void strand.offsetWidth; strand.classList.add("is-new"); say(verb.said);
+      }); });
+    });
+    turn("sing");
+  };
+
+  /* The three forms of an irregular verb */
   kinds.verbs = function (box, ui) {
-    var rows = Array.prototype.slice.call(document.querySelectorAll("table.verbs tbody tr")).map(function (row) {
-      var cells = row.querySelectorAll("[lang=en]"), sense = row.querySelector(".verbs__sense");  // the verb, its two forms
-      return {base: cells[0].textContent, past: cells[1].textContent, participle: cells[2].textContent, sense: sense ? sense.textContent : ""};
-    }), scopes = box.querySelectorAll("[data-scope]"), form = box.querySelector("form"), verb = box.querySelector("[data-verb]"), sense = box.querySelector("[data-sense]"), out = box.querySelector("[data-said]"), count = box.querySelector("[data-count]");
-    var inputs = form.querySelectorAll("input"), button = form.querySelector("button"), queue = [], now, answered = false, right = 0, seen = 0, limit = 30;
+    var rows = verbs(), scopes = box.querySelectorAll("[data-scope]"), form = box.querySelector("form"), verb = box.querySelector("[data-verb]"), sense = box.querySelector("[data-sense]"), out = box.querySelector("[data-said]"), line = box.querySelector("[data-line]"), count = box.querySelector("[data-count]");
+    var inputs = form.querySelectorAll("input"), button = form.querySelector("button"), queue = [], now, answered = false, right = 0, seen = 0, scope = "30";
     function options(text) { return text.split("/").map(plain); }
     function ask() {
-      if (!queue.length) queue = shuffled(rows.slice(0, limit));
-      now = queue.shift(); answered = false; verb.textContent = now.base; sense.textContent = now.sense; out.textContent = ""; button.textContent = ui.check;
+      if (!queue.length) queue = shuffled(+scope ? rows.slice(0, +scope) : rows.filter(function (row) { return row.fam === scope; }));
+      now = queue.shift(); answered = false; verb.textContent = now.base; sense.textContent = now.sense; out.textContent = line.textContent = ""; button.textContent = ui.check;
       inputs.forEach(function (input) { input.value = ""; input.className = ""; input.readOnly = false; });
     }
     form.addEventListener("submit", function (event) {
@@ -435,10 +479,10 @@
       answered = true; seen += 1;
       if (good[0] && good[1]) right += 1; else queue.splice(Math.min(3, queue.length), 0, now);
       out.textContent = now.base + ", " + now.past + ", " + now.participle; count.textContent = fill(ui.count, {n: number(right), total: number(seen)});
-      button.textContent = ui.next; button.focus({preventScroll: true}); say(now.base + ", " + now.past.split("/")[0] + ", " + now.participle.split("/")[0]);
+      button.textContent = ui.next; line.textContent = now.line; button.focus({preventScroll: true}); say(now.said);
     });
-    scopes.forEach(function (scope) { scope.addEventListener("click", function () {
-      limit = +scope.dataset.scope; queue = []; scopes.forEach(function (one) { one.setAttribute("aria-pressed", String(one === scope)); }); ask();
+    scopes.forEach(function (tab) { tab.addEventListener("click", function () {
+      scope = tab.dataset.scope; queue = []; scopes.forEach(function (one) { one.setAttribute("aria-pressed", String(one === tab)); }); ask();
     }); });
     ask();
   };
@@ -778,9 +822,9 @@
     new IntersectionObserver(function (all, watch) { if (!awake && all.some(function (one) { return one.isIntersecting; })) { awake = true; watch.disconnect(); show(0); } }, {threshold: 0.3}).observe(frame);
   };
 
-  /* A list: filter it, hide the meanings, hear a word, print it */
+  /* A list: filter it, hide the meanings, hear a word */
   kinds.list = function (box, ui) {
-    var tables = box.querySelectorAll("table"), filters = box.querySelectorAll("[data-filter]"), hide = box.querySelector("[data-hide]"), print = box.querySelector("[data-print]"), out = box.querySelector("[data-shown]"), more = box.querySelector("[data-more]");
+    var tables = box.querySelectorAll("table"), filters = box.querySelectorAll("[data-filter]"), hide = box.querySelector("[data-hide]"), out = box.querySelector("[data-shown]"), more = box.querySelector("[data-more]"), find = box.querySelector("[data-find]"), pair = box.querySelector("[data-examples]");
     var rows = Array.prototype.slice.call(box.querySelectorAll("tbody tr"));
     function unfold() { box.classList.remove("is-folded", "is-folded--rows", "is-folded--tables"); }
     /* A list by situation: the titles make its contents, each opens its own words */
@@ -803,6 +847,20 @@
       scenes.forEach(function (scene) { scene.tally(); });
       if (out) out.textContent = fill(shown === 1 ? ui.one : ui.many, {n: number(shown)});
     }); });
+    if (find) {
+      var bare = function (text) { return plain(text).normalize("NFD").replace(/[\u0300-\u036f(]/g, ""); };
+      var texts = rows.map(function (row) { return Array.prototype.map.call(row.querySelectorAll("th,td:not(.verbs__n):not(.verbs__level):not(.verbs__ex)"), function (cell) { return " " + bare(cell.textContent); }).join(""); });
+      find.addEventListener("input", function () {
+        var want = bare(find.value), shown = 0;
+        if (want) unfold();
+        rows.forEach(function (row, i) { row.hidden = Boolean(want) && texts[i].indexOf(" " + want) < 0; if (!row.hidden) shown += 1; });
+        box.classList.toggle("is-empty", !shown);
+        out.textContent = shown ? fill(shown === 1 ? ui.one : ui.many, {n: number(shown)}) : ui.none;
+      });
+    }
+    if (pair) pair.addEventListener("click", function () {
+      var on = box.classList.toggle("has-examples"); pair.setAttribute("aria-pressed", String(on)); pair.textContent = on ? ui.noExamples : ui.examples;
+    });
     if (hide) hide.addEventListener("click", function () {
       var on = box.classList.toggle("is-hidden"); hide.setAttribute("aria-pressed", String(on)); hide.textContent = on ? ui.show : ui.hide;
       rows.forEach(function (row) { row.classList.remove("is-seen"); });
@@ -811,10 +869,6 @@
       var word = event.target.closest("[data-say]"), row = event.target.closest("tbody tr");
       if (word) say(word.dataset.say || word.textContent);
       if (row && box.classList.contains("is-hidden")) row.classList.add("is-seen");
-    });
-    if (print) print.addEventListener("click", function () {
-      document.documentElement.classList.add("print-list"); box.classList.add("is-printed"); window.print();
-      setTimeout(function () { document.documentElement.classList.remove("print-list"); box.classList.remove("is-printed"); }, 600);
     });
     function voices() { box.classList.toggle("has-voice", Boolean(voice())); }
     voices(); if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", voices);

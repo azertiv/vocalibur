@@ -24,10 +24,24 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 
 - [Home, in English](https://vocalibur.app/en/): how the app works, free plan and Premium
 - [Accueil en français](https://vocalibur.app/fr/) · [Inicio en español](https://vocalibur.app/es/) · [Home in italiano](https://vocalibur.app/it/) · [Startseite auf Deutsch](https://vocalibur.app/de/)
-- [English vocabulary size test](https://vocalibur.app/en/english-vocabulary-size-test/): free, 48 words in about 3 minutes, no account; estimates how many of 30,000 English words you know, with its margin of error. Also in [French](https://vocalibur.app/fr/test-vocabulaire-anglais/), [Spanish](https://vocalibur.app/es/test-vocabulario-ingles/), [Italian](https://vocalibur.app/it/test-vocabolario-inglese/) and [German](https://vocalibur.app/de/englisch-wortschatztest/)
+- [English vocabulary size test](https://vocalibur.app/en/english-vocabulary-size-test/): free, no account, 30 words in 1 minute or 72 words with meaning checks in 4 minutes; estimates how many of 30,000 English words you know, with its margin of error. Also in [French](https://vocalibur.app/fr/test-vocabulaire-anglais/), [Spanish](https://vocalibur.app/es/test-vocabulario-ingles/), [Italian](https://vocalibur.app/it/test-vocabolario-inglese/) and [German](https://vocalibur.app/de/englisch-wortschatztest/)
 - [The 1,000 most common English words](https://vocalibur.app/en/1000-most-common-english-words/): ranked, with part of speech, level and a short definition
 - [Help](https://vocalibur.app/en/support/)
 - [Privacy policy](https://vocalibur.app/en/privacy/)
+
+## Word lists, each with its free PDF to print (A4)
+
+- [English irregular verbs](https://vocalibur.app/en/blog/english-irregular-verbs-list/): [PDF](https://vocalibur.app/en/blog/english-irregular-verbs-list/english-irregular-verbs-list.pdf)
+- [100 common English verbs](https://vocalibur.app/en/blog/most-common-english-verbs/): [PDF](https://vocalibur.app/en/blog/most-common-english-verbs/most-common-english-verbs.pdf)
+- [173 English phrasal verbs](https://vocalibur.app/en/blog/most-common-phrasal-verbs/): [PDF](https://vocalibur.app/en/blog/most-common-phrasal-verbs/most-common-phrasal-verbs.pdf)
+- [99 English linking words](https://vocalibur.app/en/blog/linking-words-list/): [PDF](https://vocalibur.app/en/blog/linking-words-list/linking-words-list.pdf)
+- [44 false friends in English](https://vocalibur.app/en/blog/english-false-friends/): [PDF](https://vocalibur.app/en/blog/english-false-friends/english-false-friends.pdf)
+- [300 words you may already know](https://vocalibur.app/en/blog/english-cognates/): [PDF](https://vocalibur.app/en/blog/english-cognates/english-cognates.pdf)
+- [300 English words, level B1](https://vocalibur.app/en/blog/b1-vocabulary-list/): [PDF](https://vocalibur.app/en/blog/b1-vocabulary-list/b1-vocabulary-list.pdf)
+- [300 English words, level B2](https://vocalibur.app/en/blog/b2-vocabulary-list/): [PDF](https://vocalibur.app/en/blog/b2-vocabulary-list/b2-vocabulary-list.pdf)
+- [300 words for the TOEIC](https://vocalibur.app/en/blog/toeic-vocabulary/): [PDF](https://vocalibur.app/en/blog/toeic-vocabulary/toeic-vocabulary.pdf)
+- [300 English words in 30 days](https://vocalibur.app/en/blog/learn-english-in-30-days/): [PDF](https://vocalibur.app/en/blog/learn-english-in-30-days/learn-english-in-30-days.pdf)
+- The same ten in French, Spanish, Italian and German, translated: https://vocalibur.app/fr/blog/ · https://vocalibur.app/es/blog/ · https://vocalibur.app/it/blog/ · https://vocalibur.app/de/blog/
 
 ## Articles
 
@@ -36,7 +50,7 @@ Sourced articles on memory, word frequency and learning English vocabulary, in f
 - [How to learn English vocabulary so that it stays](https://vocalibur.app/en/blog/how-to-learn-english-vocabulary/)
 - [How many words do you need in English, from A1 to C2?](https://vocalibur.app/en/blog/how-many-english-words/)
 - [How many new words a day should you learn? The real math](https://vocalibur.app/en/blog/how-many-new-words-per-day/)
-- [English irregular verbs by frequency: list, audio, practice](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
+- [English irregular verbs list: 139 by frequency, audio, PDF](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
 - [FSRS vs SM-2: the spaced repetition algorithm, worked out](https://vocalibur.app/en/blog/fsrs-spaced-repetition-algorithm/)
 - [Spacing effect: how long to wait between reviews](https://vocalibur.app/en/blog/spacing-effect-review-intervals/)
 - [English levels A1 to C2 (CEFR): words, hours, test scores](https://vocalibur.app/en/blog/cefr-english-levels/)
