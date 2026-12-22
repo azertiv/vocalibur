@@ -379,6 +379,7 @@ button,a{touch-action:manipulation}
 .prose figure{margin:32px 0;padding:20px 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .prose figcaption{margin-top:11px;font-size:14px;line-height:1.5;color:var(--ink-faint)}
 .prose .table-scroll{max-width:100%;margin:24px 0;overflow-x:auto}
+.nb{white-space:nowrap}
 .prose table{width:100%;margin:25px 0;border-collapse:collapse;font-size:15px;line-height:1.5}
 .prose .table-scroll table{margin:0}
 .prose caption{padding:0 8px 12px;font-size:15px;font-weight:650;text-align:left;color:var(--ink)}
@@ -408,6 +409,9 @@ button,a{touch-action:manipulation}
 
 /* Figures one touches (assets/tools.js), on the same night as the drawings */
 .fig{margin:28px -24px 34px;padding:26px 28px 28px;border-radius:20px;background:linear-gradient(#1f1910,#15110b);box-shadow:inset 0 0 0 1px #ffffff12,0 20px 34px -22px #2a1c06b3;font:16px/1.5 var(--sans)}
+.prose>details{margin:0 0 24px}
+.prose>details summary{cursor:pointer;color:var(--amber-deep);font-weight:600}
+.prose>details p{margin:8px 0 0}
 .prose :where(.fig,.quiz,.fig__tabs) p{margin:0}
 .fig__fields{display:flex;gap:12px}
 .fig__fields .fig__field{flex:1}
@@ -1176,6 +1180,9 @@ html:not(.js) .reader__tabs{display:none}
   h1,h2{overflow-wrap:break-word;hyphens:auto}
   .words__head{grid-template-columns:minmax(0,1fr)}
   .prose table{table-layout:fixed;width:100%}
+  .prose .levels th:first-child{width:19%}
+  .prose .levels :is(th,td):nth-child(2){width:17%}
+  .prose .levels :is(th,td):nth-child(3){width:21%}
   .prose th,.prose td{overflow-wrap:anywhere;hyphens:auto}
   .prose .verbs__n,.prose .verbs__level{display:none}
   .doc p,.doc li,.doc td{overflow-wrap:anywhere;hyphens:auto}

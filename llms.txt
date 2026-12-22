@@ -34,10 +34,10 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 Sourced articles on memory, word frequency and learning English vocabulary, in five languages: https://vocalibur.app/en/blog/
 
 - [How to learn English vocabulary so that it stays](https://vocalibur.app/en/blog/how-to-learn-english-vocabulary/)
-- [How many words do you need to know in English?](https://vocalibur.app/en/blog/how-many-english-words/)
+- [How many words do you need in English, from A1 to C2?](https://vocalibur.app/en/blog/how-many-english-words/)
 - [How many new words should you learn per day?](https://vocalibur.app/en/blog/how-many-new-words-per-day/)
-- [English irregular verbs: the list ranked by frequency](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
+- [English irregular verbs by frequency: list, audio, practice](https://vocalibur.app/en/blog/english-irregular-verbs-list/)
 - [FSRS: how the next review is calculated](https://vocalibur.app/en/blog/fsrs-spaced-repetition-algorithm/)
-- [Spacing effect: how long to wait between reviews, in numbers](https://vocalibur.app/en/blog/spacing-effect-review-intervals/)
-- [CEFR English levels A1 to C2: how many words, how many hours?](https://vocalibur.app/en/blog/cefr-english-levels/)
+- [Spacing effect: how long to wait between reviews](https://vocalibur.app/en/blog/spacing-effect-review-intervals/)
+- [English levels A1 to C2 (CEFR): words, hours, test scores](https://vocalibur.app/en/blog/cefr-english-levels/)
 - [Editorial method and corrections](https://vocalibur.app/en/blog/editorial-method/)
