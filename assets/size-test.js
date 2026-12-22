@@ -375,6 +375,10 @@
       entry.appendChild(card); cards.appendChild(entry);
     });
     find("missed-part").hidden = !missed.length;
+    // The calendar one level above what is known: beginner, B1, B2, then nothing left to offer.
+    var track = outcome.size < 1500 ? "first" : outcome.size < 3000 ? "b1" : outcome.size < 6500 ? "b2" : "";
+    find("plan").hidden = !track;
+    find("plan").querySelectorAll("[data-track]").forEach(function (page) { page.hidden = page.dataset.track !== track; });
 
     // Where one word in five starts to be missing: the place of the app's starting slider.
     var start = 1;

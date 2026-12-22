@@ -128,6 +128,22 @@
     now.show(now.t === undefined ? spec.at || 0 : Math.min(now.t, spec.to));
   }
 
+  /* A calendar file: whole-day events {on, title, text}, lines folded as RFC 5545 asks */
+  function ics(name, events) {
+    var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vocalibur//vocalibur.app//" + lang.toUpperCase()];
+    function put(key, text) {
+      var line = key + ":" + text.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+      for (var i = 0; i < line.length; i += 36) lines.push((i ? " " : "") + line.slice(i, i + 36));
+    }
+    events.forEach(function (event, i) {
+      lines.push("BEGIN:VEVENT", "UID:" + stamp + "-" + i + "@vocalibur.app", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + iso(event.on).replace(/-/g, ""), "DTEND;VALUE=DATE:" + iso(day(1, event.on)).replace(/-/g, ""));
+      put("SUMMARY", event.title); if (event.text) put("DESCRIPTION", event.text);
+      lines.push("END:VEVENT");
+    });
+    var link = make("a"); link.href = URL.createObjectURL(new Blob([lines.concat("END:VCALENDAR", "").join("\r\n")], {type: "text/calendar"}));
+    link.download = name + ".ics"; link.click(); setTimeout(function () { URL.revokeObjectURL(link.href); }, 4000);
+  }
+
   /* When to see a word again: the dates, the curve, a calendar file */
   kinds.calendar = function (box, ui) {
     var input = box.querySelector("input[type=date]"), list = box.querySelector("[data-dates]"), chart = box.querySelector("[data-plot]");
@@ -151,13 +167,8 @@
     input.value = iso(day(0));
     input.addEventListener("input", render);
     box.querySelector("[data-ics]").addEventListener("click", function () {
-      var from = start(), stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vocalibur//vocalibur.app//" + lang.toUpperCase()];
-      reviews.slice(1).forEach(function (review, i) {
-        lines.push("BEGIN:VEVENT", "UID:" + stamp + "-" + i + "@vocalibur.app", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + iso(day(review.t, from)).replace(/-/g, ""),
-          "DTEND;VALUE=DATE:" + iso(day(review.t + 1, from)).replace(/-/g, ""), "SUMMARY:" + fill(ui.event, {n: i + 1, total: reviews.length - 1}).replace(/([,;\\])/g, "\\$1"), "END:VEVENT");
-      });
-      var link = make("a"); link.href = URL.createObjectURL(new Blob([lines.concat("END:VCALENDAR", "").join("\r\n")], {type: "text/calendar"}));
-      link.download = ui.file + ".ics"; link.click(); setTimeout(function () { URL.revokeObjectURL(link.href); }, 4000);
+      var from = start();
+      ics(ui.file, reviews.slice(1).map(function (review, i) { return {on: day(review.t, from), title: fill(ui.event, {n: i + 1, total: reviews.length - 1})}; }));
     });
     render();
   };
@@ -514,6 +525,162 @@
       stage.appendChild(make("p", "lab__hint", made > read ? ui.more : ui.less)); stage.appendChild(button(ui.again, start));
     }
     box.querySelector("[data-start]").addEventListener("click", start);
+  };
+
+  /* The tabs that change language on the English page */
+  function tongues(box, change) {
+    var tabs = box.querySelectorAll("[data-tongue]");
+    tabs.forEach(function (tab, i) { tab.addEventListener("click", function () {
+      tabs.forEach(function (one) { one.setAttribute("aria-pressed", String(one === tab)); });
+      change(i, tab.dataset.tongue);
+    }); });
+  }
+
+  /* Words from the most common to the rarest, those that look like their translation lit: the curve moves the wall */
+  kinds.twins = function (box, ui) {
+    var wall = box.querySelector("[data-wall]"), chart = box.querySelector("[data-plot]"), pair = box.querySelector("[data-pair]"), name = box.querySelector("[data-band]"), share = box.querySelector("[data-share]");
+    var mine = 0, at = -1, to = ui.bands[ui.bands.length - 1];
+    function lit(t) {
+      var points = ui.curve[mine], i = 1;
+      if (t <= points[0][0]) return points[0][1];
+      while (i < points.length - 1 && points[i][0] < t) i++;
+      var a = points[i - 1], b = points[i];
+      return a[1] + (b[1] - a[1]) * Math.log(t / a[0]) / Math.log(b[0] / a[0]);
+    }
+    function title() {
+      name.textContent = fill(ui.band, {a: number(ui.bands[at] + 1), b: number(ui.bands[at + 1])});
+      share.textContent = fill(ui.share, {p: number(ui.share_[mine][at])});
+    }
+    function paint(band) {
+      if (band === at) return;
+      at = band; wall.textContent = ""; pair.textContent = "";
+      ui.walls[band].forEach(function (row) {
+        var word = make("button", row[1 + mine][1] ? "is-lit" : "", row[0]); word.type = "button"; word.lang = "en";
+        word.style.setProperty("--d", Math.round(Math.random() * 260) + "ms");
+        word.addEventListener("click", function () { show(row, word); }); wall.appendChild(word);
+      });
+      title();
+    }
+    function show(row, word) {
+      wall.querySelectorAll(".is-on").forEach(function (one) { one.classList.remove("is-on"); }); word.classList.add("is-on");
+      pair.textContent = ""; var english = make("b", "", row[0]), other = make("span", row[1 + mine][1] ? "is-lit" : "", row[1 + mine][0]);
+      english.lang = "en"; other.lang = ui.codes[mine]; pair.appendChild(english); pair.appendChild(other); say(row[0]);
+    }
+    function chartIt() {
+      plot(chart, {to: to, root: true, low: 0, high: 50, at: 750, height: 190, top: 34, name: ui.name, lines: [{f: lit, cls: "is-warm", area: true}],
+        marks: [100, 1000, to].map(function (t) { return {t: t, v: lit(t), sub: number(t)}; }),
+        read: function (t) { t = Math.max(1, t); for (var band = 0; ui.bands[band + 1] < t; ) band++; paint(band); return fill(ui.read, {n: number(t), p: number(lit(t))}); }});
+    }
+    tongues(box, function (i) { mine = i; at = -1; chartIt(); });
+    chartIt();
+  };
+
+  function panels(box) {
+    var all = box.querySelectorAll("[data-panel]");
+    tongues(box, function (i, code) { all.forEach(function (panel) { panel.hidden = panel.dataset.panel !== code; }); });
+  }
+
+  /* Tiles to turn: the English word, then the reader's own */
+  kinds.keys = function (box, ui) {
+    panels(box);
+    var tiles = box.querySelectorAll(".turns button"), again = make("button", "button fig__next", ui.again);
+    again.type = "button"; again.hidden = true; box.appendChild(again); box.classList.add("is-awake");
+    tiles.forEach(function (tile) {
+      tile.setAttribute("aria-pressed", "false");
+      tile.addEventListener("click", function () {
+        var on = tile.getAttribute("aria-pressed") !== "true"; tile.setAttribute("aria-pressed", String(on)); if (on) say(tile.dataset.say);
+        again.hidden = !!box.querySelector(".turns:not([hidden]) [aria-pressed=false]");
+      });
+    });
+    again.addEventListener("click", function () { tiles.forEach(function (tile) { tile.setAttribute("aria-pressed", "false"); }); again.hidden = true; });
+  };
+
+  /* The endings of English and those that answer them */
+  kinds.endings = function (box) {
+    panels(box);
+    box.addEventListener("click", function (event) { var word = event.target.closest("[data-say]"); if (word) say(word.dataset.say); });
+  };
+
+  /* Thirty days of ten words: a page to tear off each day, and the pages that come back */
+  kinds.thirty = function (box, ui) {
+    var tabs = box.querySelectorAll("[data-track]"), input = box.querySelector("input[type=date]"), pad = box.querySelector("[data-pad]"), tear = box.querySelector("[data-tear]"), days = box.querySelectorAll("[data-days] button");
+    var track = "first", at = 1, back = 0, page = pad.firstElementChild, LAST = 30, END = LAST + ui.waits[1];
+    function start() { return parsed(input.value) || day(0); }
+    function due(n) { return ui.waits.slice().reverse().map(function (wait) { return n - wait; }).filter(function (k) { return k >= 1 && k <= LAST; }); }
+    function link(text, action) { var b = make("button", "", text); b.type = "button"; b.addEventListener("click", action); return b; }
+    function sheet() {
+      var out = make("article", "pad__page" + (back ? " is-review" : "")), head = make("header"), when = day(at - 1, start()), side = make("p"), again = make("p", "pad__again");
+      if (at > LAST) {
+        out.classList.add("is-end"); out.appendChild(make("b", "pad__num", ui.end));
+        out.appendChild(make("p", "pad__say", fill(ui.endText, {k: number(due(LAST + 1).length + due(LAST + 2).length + END - LAST - 2), date: date(day(END - 1, start()), {day: "numeric", month: "long"})})));
+        return out;
+      }
+      head.appendChild(make("b", "pad__num", number(when.getDate())));
+      side.appendChild(make("span", "", date(when, {weekday: "long"}))); side.appendChild(make("span", "", date(when, {month: "long"}))); side.appendChild(make("em", "", back ? fill(ui.review, {n: back}) : fill(ui.of, {n: at})));
+      head.appendChild(side); out.appendChild(head);
+      var set = ui.days[track][(back || at) - 1], list = make("ol");
+      set.slice(0, 10).forEach(function (row) {
+        var item = make("li"), button = make("button"), word = make("b", "", row[0]);
+        button.type = "button"; word.lang = "en"; button.appendChild(word); button.appendChild(make("span", "", row[1]));
+        button.addEventListener("click", function () { item.classList.add("is-seen"); say(row[0].replace(/ \(.*/, "")); });
+        item.appendChild(button); list.appendChild(item);
+      });
+      out.appendChild(list);
+      if (back) again.appendChild(document.createTextNode(ui.hint));
+      else {
+        var line = make("p", "pad__say"), sentence = link(set[10], function () { say(set[10]); }); sentence.lang = "en"; line.appendChild(sentence); out.appendChild(line);
+        var old = due(at);
+        again.appendChild(document.createTextNode(old.length ? ui.again : ui.none));
+        old.forEach(function (n) { again.appendChild(link(fill(ui.set, {n: n}), function () { back = n; turn(); })); });
+      }
+      out.appendChild(again);
+      return out;
+    }
+    /* The new page lies under the old one, which leaves the way it was pulled */
+    function turn(side) {
+      var old = page, fresh = sheet();
+      page = fresh; pad.insertBefore(fresh, old); drag(fresh);
+      if (side && !calm) { old.classList.add("is-torn"); old.style.setProperty("--side", side); setTimeout(function () { old.remove(); }, 620); } else old.remove();
+      pad.style.setProperty("--rest", Math.max(0, LAST - at));
+      tear.textContent = back ? fill(ui.back, {n: at}) : at > LAST ? ui.restart : ui.tear;
+      var old2 = due(at);
+      days.forEach(function (button, i) { button.className = i + 1 === at ? "is-now" : old2.indexOf(i + 1) >= 0 ? "is-again" : i + 1 < at ? "is-done" : ""; if (i + 1 === at) button.setAttribute("aria-current", "date"); else button.removeAttribute("aria-current"); });
+    }
+    function forward(side) { if (back) { back = 0; turn(); } else { at = at > LAST ? 1 : at + 1; turn(side || 1); } }
+    function drag(node) {
+      var from = null;
+      node.addEventListener("pointerdown", function (event) { if (event.button) return; from = {x: event.clientX, y: event.clientY, id: event.pointerId}; });
+      node.addEventListener("pointermove", function (event) {
+        if (!from) return;
+        var dx = event.clientX - from.x;
+        if (!from.on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(event.clientY - from.y)) { from.on = true; node.setPointerCapture(from.id); node.classList.add("is-held"); }
+        if (from.on) node.style.transform = "translateX(" + dx + "px) rotate(" + dx / 22 + "deg)";
+      });
+      function drop(event) {
+        if (!from) return;
+        var dx = event.clientX - from.x, on = from.on; from = null; node.classList.remove("is-held"); node.style.transform = "";
+        if (on) node.addEventListener("click", function (click) { click.stopPropagation(); click.preventDefault(); }, {capture: true, once: true});
+        if (on && Math.abs(dx) > 70 && event.type === "pointerup") forward(dx < 0 ? -1 : 1);
+      }
+      node.addEventListener("pointerup", drop); node.addEventListener("pointercancel", drop);
+    }
+    function choose(name) { track = name; back = 0; tabs.forEach(function (tab) { tab.setAttribute("aria-pressed", String(tab.dataset.track === name)); }); turn(); }
+    tabs.forEach(function (tab) { tab.addEventListener("click", function () { choose(tab.dataset.track); }); });
+    days.forEach(function (button, i) { button.addEventListener("click", function () { at = i + 1; back = 0; turn(); }); });
+    tear.addEventListener("click", function () { forward(); });
+    input.addEventListener("input", function () { turn(); });
+    box.querySelector("[data-ics]").addEventListener("click", function () {
+      var events = [], from = start();
+      function words(n) { return ui.days[track][n - 1].slice(0, 10).map(function (row) { return row[0] + " = " + row[1]; }).join("\n"); }
+      for (var n = 1; n <= END; n++) {
+        var old = due(n), text = n <= LAST ? [words(n) + "\n" + ui.days[track][n - 1][10]] : [];
+        old.forEach(function (k) { text.push(fill(ui.review, {n: k}) + "\n" + words(k)); });
+        if (text.length) events.push({on: day(n - 1, from), title: n <= LAST ? fill(ui.event, {n: n}) : ui.eventAgain, text: text.concat(location.origin + location.pathname).join("\n\n")});
+      }
+      ics(ui.file, events);
+    });
+    input.value = iso(day(0));
+    choose({"#b1": "b1", "#b2": "b2"}[location.hash] || "first");
   };
 
   /* A list: filter it, hide the meanings, hear a word, print it */
