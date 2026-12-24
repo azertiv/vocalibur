@@ -1,27 +1,31 @@
-/* « How many English words do you know? » — the vocabulary size test (STRATEGIE.md 4.2).
-   One sitting, two lengths: the quick one (24 real words, 6 invented) can be carried on into the full
-   one (60 real, 12 invented, 16 meanings to pick). What the engine believes about a person is a grid
-   of possibilities (Bayes), sharpened by each answer:
+/* « How many English words do you know? » — the vocabulary size test (STRATEGIE.md 4.2), rebuilt on
+   23 Dec 2026. The first version asked « do you know this word? » and believed the answer: it counted the
+   words one recognizes, two to three times those whose meaning one knows. Now every « yes » is followed by
+   four meanings, and a word counts only when its meaning is found.
+   What the engine believes about a person is a grid of possibilities (Bayes), sharpened by each answer:
      place, slope   where along the frequency order they stop knowing, and how sharply;
-     bonus          how much further they go with the words that look like their own language's;
-     claim          how often they say « I know it » without knowing: the invented words measure it, and
-                    so do the meanings asked about words they said they knew.
-   The next word is the one whose answer will narrow the estimate most. Everything runs in the page:
-   nothing is stored or sent. The engine also runs under Node: tools/size_test_sim.js checks it on
-   simulated learners, and the page quotes that check. */
+     claim          how often they say « I know it » of a word they do not know;
+     luck           how often they then find the meaning all the same (a guess, a half-knowledge).
+   The next word is the one whose answer will narrow the estimate most. Words that look like the reader's
+   own language are never asked (they would measure French, not English): the engine counts them at KIN,
+   the lead they have over the others in published tests. Everything runs in the page: nothing is stored or
+   sent. The engine also runs under Node: tools/size_test_sim.js checks it on simulated learners. */
 (function (root) {
   "use strict";
 
-  var CATALOG = 30000, SLIP = 0.03, SURE = 0.97, GUESS = 0.35;  // a slip of the finger; the right meaning picked when known, when not
-  var LENGTHS = {quick: {real: 24, fake: 6, checks: 0}, full: {real: 60, fake: 12, checks: 16}};
+  var CATALOG = 30000, SLIP = 0.03, SURE = 0.96;  // a slip of the finger; the right meaning picked when the word is known
+  /* Cobb (2000), 148 French speakers: 79 % right on words of Greek or Latin origin, 39 % on the others.
+     Along a slope of 2, that gap is a lead of 0.9 in log rank. */
+  var KIN = 0.9;
+  var LENGTHS = {quick: {real: 27, fake: 3}, full: {real: 66, fake: 6}};
   var OPENING = [400, 1600, 5000];  // the first words, from easy to less easy, then the engine chooses
   // Beliefs before the first answer: [value, weight].
-  var SLOPES = [[1.1, 0.14], [1.5, 0.26], [2.0, 0.28], [2.6, 0.20], [3.4, 0.12]];
-  var BONUS = [[0, 0.14], [0.5, 0.22], [1, 0.26], [1.6, 0.22], [2.4, 0.16]];
-  var CLAIM = [[0.01, 0.16], [0.04, 0.20], [0.09, 0.22], [0.16, 0.18], [0.26, 0.14], [0.40, 0.10]];
-  var FOOLED = [[0.3, 0.33], [0.6, 0.34], [1, 0.33]];  // an invented word fools less often than a real one half known
+  var SLOPES = [[1.3, 0.10], [1.6, 0.20], [2.0, 0.28], [2.5, 0.24], [3.1, 0.18]];
+  var CLAIM = [[0.03, 0.18], [0.10, 0.22], [0.22, 0.24], [0.38, 0.20], [0.60, 0.16]];
+  var LUCK = [[0.25, 0.3], [0.42, 0.4], [0.62, 0.3]];
+  var FOOLED = 0.5;  // an invented word fools half as often as a real one already seen somewhere
   // Checked against 30 000 English words and their translations: none is a word, nor one letter away from one.
-  var FAKES = ("brindock dulber flanticate crendish spollow plenther hegrant clentic drombly fambrous gultion quorbit lomdic " +
+  var FAKES = ("brindock dulber flanticate crendish spollow plenther hegrant clentic drombly fambrous gultion lomdic " +
     "snaffering thubbard gorbish nimplet pellunder fleddern trunnish porvid rindalous grintle clandry morvish gloamer " +
     "drusket fendrous harbish tolven sprandy meddock crelling plumbard skerrow dorsent glistrel trundish hobbock " +
     "blethen pondric elumbrate ferrantic proscentive vulcidity candorous saltatic contristal perditate conspectral " +
@@ -42,179 +46,151 @@
   /* What can be true of a person. alike: {edges, share}, the share of words that look like those of the
      mother tongue in each stretch of ranks, or null. */
   function Model(alike) {
-    var cells = [], bins = [], count = 90, step = Math.log(CATALOG) / count, bonuses = alike ? BONUS : [[0, 1]], Q = CLAIM.length;
+    var curves = [], habits = [], bins = [], count = 90, step = Math.log(CATALOG) / count;
     function look(rank) {
       if (!alike) return 0;
       for (var i = alike.share.length - 1; i > 0; i -= 1) if (rank >= alike.edges[i]) return alike.share[i];
       return alike.share[0];
     }
-    for (var b = 0; b < count; b += 1) {
-      var middle = Math.exp((b + 0.5) * step);
-      bins.push([middle, Math.exp((b + 1) * step) - Math.exp(b * step), look(middle)]);
-    }
-    for (var place = Math.log(60); place <= Math.log(90000); place += 0.12) {
-      SLOPES.forEach(function (slope) {
-        bonuses.forEach(function (bonus) {
-          var size = 0, given = 0;  // words known under this curve, and those of them that look familiar
-          bins.forEach(function (bin) {
-            var familiar = bin[1] * bin[2] * known(bin[0], place + bonus[0], slope[0]);
-            given += familiar; size += familiar + bin[1] * (1 - bin[2]) * known(bin[0], place, slope[0]);
-          });
-          cells.push({place: place, slope: slope[0], bonus: bonus[0], size: size, given: given, log: Math.log(size), prior: slope[1] * bonus[1]});
-        });
-      });
-    }
-    var order = cells.map(function (cell, i) { return i; }).sort(function (a, b) { return cells[a].size - cells[b].size; });
-    function knows(item) { return cells.map(function (c) { return known(item.r, c.place + (item.a ? c.bonus : 0), c.slope); }); }
+    // Share of the words known around a rank, look-alikes included.
+    function share(rank, place, slope) { var part = look(rank); return (1 - part) * known(rank, place, slope) + part * known(rank, place + KIN, slope); }
+    for (var b = 0; b < count; b += 1) bins.push([Math.exp((b + 0.5) * step), Math.exp((b + 1) * step) - Math.exp(b * step)]);
+    for (var place = Math.log(60); place <= Math.log(60000); place += 0.115) SLOPES.forEach(function (slope) {
+      var size = bins.reduce(function (sum, bin) { return sum + bin[1] * share(bin[0], place, slope[0]); }, 0);
+      curves.push({place: place, slope: slope[0], size: size, log: Math.log(size), prior: slope[1]});
+    });
+    CLAIM.forEach(function (c) { LUCK.forEach(function (l) { habits.push({claim: c[0], luck: l[0], prior: c[1] * l[1]}); }); });
+    var order = curves.map(function (c, i) { return i; }).sort(function (a, b) { return curves[a].size - curves[b].size; }), H = habits.length;
 
-    this.look = look;
-    this.start = function () {
-      var joint = new Float64Array(cells.length * Q);
-      cells.forEach(function (cell, i) { CLAIM.forEach(function (claim, q) { joint[i * Q + q] = cell.prior * claim[1]; }); });
-      return {joint: joint, fooled: FOOLED.map(function () { return CLAIM.map(function () { return 1; }); })};
-    };
-    function weigh(belief, item, chance) {
-      var at = knows(item), joint = belief.joint, total = 0, i, q;
-      for (i = 0; i < cells.length; i += 1) for (q = 0; q < Q; q += 1) total += (joint[i * Q + q] *= chance(at[i], CLAIM[q][0]));
-      for (i = 0; i < joint.length; i += 1) joint[i] /= total;
+    // How likely each outcome is when the word is known with a chance k: no, the right meaning, a wrong one.
+    function chance(outcome, k, habit) {
+      if (outcome === "no") return k * SLIP + (1 - k) * (1 - habit.claim);
+      var knew = k * (1 - SLIP), bluff = (1 - k) * habit.claim;
+      return outcome === "right" ? knew * SURE + bluff * habit.luck : knew * (1 - SURE) + bluff * (1 - habit.luck);
     }
-    this.hear = function (belief, item, yes) {
-      weigh(belief, item, function (k, g) { var says = k * (1 - SLIP) + (1 - k) * g; return yes ? says : 1 - says; });
+    this.start = function () {
+      var belief = new Float64Array(curves.length * H);
+      curves.forEach(function (c, i) { habits.forEach(function (h, j) { belief[i * H + j] = c.prior * h.prior; }); });
+      return belief;
     };
-    // The meaning asked of a word claimed earlier: what that « yes » was worth.
-    this.check = function (belief, item, right) {
-      weigh(belief, item, function (k, g) {
-        var knew = k * (1 - SLIP), bluff = (1 - k) * g;
-        return (knew * (right ? SURE : 1 - SURE) + bluff * (right ? GUESS : 1 - GUESS)) / (knew + bluff);
-      });
-    };
-    this.invented = function (belief, yes) {
-      FOOLED.forEach(function (f, i) { CLAIM.forEach(function (claim, q) { belief.fooled[i][q] *= yes ? claim[0] * f[0] : 1 - claim[0] * f[0]; }); });
-    };
-    /* The belief read once: the weight of each curve, and how freely the person says yes. */
-    this.read = function (belief) {
-      var curves = new Float64Array(cells.length), claims = CLAIM.map(function () { return 0; }), total = 0, place = 0, claim = 0;
-      var worth = CLAIM.map(function (c, q) { return FOOLED.reduce(function (sum, f, i) { return sum + f[1] * belief.fooled[i][q]; }, 0); });
-      for (var i = 0; i < cells.length; i += 1) for (var q = 0; q < Q; q += 1) {
-        var w = belief.joint[i * Q + q] * worth[q];
-        curves[i] += w; claims[q] += w; total += w;
+    // A new belief, the old one untouched: going back a word is taking the old one again.
+    this.hear = function (belief, item, outcome) {
+      var out = new Float64Array(belief.length), total = 0, i, j;
+      for (i = 0; i < curves.length; i += 1) {
+        var k = item ? known(item.r, curves[i].place, curves[i].slope) : 0;
+        for (j = 0; j < H; j += 1) {
+          var odds = item ? chance(outcome, k, habits[j]) : outcome === "no" ? 1 - habits[j].claim * FOOLED : habits[j].claim * FOOLED;
+          total += (out[i * H + j] = belief[i * H + j] * odds);
+        }
       }
-      for (i = 0; i < cells.length; i += 1) { curves[i] /= total; place += curves[i] * cells[i].place; }
-      CLAIM.forEach(function (c, j) { claim += c[0] * claims[j] / total; });
-      return {curves: curves, place: place, claim: claim};
+      for (i = 0; i < out.length; i += 1) out[i] /= total;
+      return out;
     };
-    this.estimate = function (belief) {
-      var now = this.read(belief), size = 0, given = 0;
+    function read(belief) {
+      var weights = new Float64Array(curves.length), own = new Float64Array(H), total = 0, i, j;
+      for (i = 0; i < curves.length; i += 1) for (j = 0; j < H; j += 1) { var w = belief[i * H + j]; weights[i] += w; own[j] += w; total += w; }
+      for (i = 0; i < weights.length; i += 1) weights[i] /= total;
+      for (j = 0; j < H; j += 1) own[j] /= total;
+      return {curves: weights, habits: own};
+    }
+    this.read = read;
+    this.estimate = function (belief, levels) {
+      var now = read(belief), place = 0;
       function quantile(q) {
-        for (var i = 0, sum = 0; i < order.length; i += 1) { sum += now.curves[order[i]]; if (sum >= q) return cells[order[i]].size; }
-        return cells[order[order.length - 1]].size;
+        for (var i = 0, sum = 0; i < order.length; i += 1) { sum += now.curves[order[i]]; if (sum >= q) return curves[order[i]].size; }
+        return curves[order[order.length - 1]].size;
       }
-      cells.forEach(function (cell, i) { size += now.curves[i] * cell.size; given += now.curves[i] * cell.given; });
-      return {size: quantile(0.5), low: quantile(0.1), high: quantile(0.9), given: given / size, place: now.place, claim: now.claim};
+      curves.forEach(function (c, i) { place += now.curves[i] * c.place; });
+      return {size: quantile(0.5), low: quantile(0.08), high: quantile(0.92), place: place,
+        // The chance of each level, from where it starts to where the next one does.
+        levels: (levels || []).map(function (from, l) {
+          return curves.reduce(function (sum, c, i) { return sum + (c.size >= from && (l + 1 === levels.length || c.size < levels[l + 1]) ? now.curves[i] : 0); }, 0);
+        })};
     };
-    /* Share of words known around each rank, and the share that looks familiar and is known. */
+    // Share of words known around each rank.
     this.curve = function (belief, ranks) {
-      var now = this.read(belief), all = ranks.map(function () { return 0; }), familiar = all.slice();
-      cells.forEach(function (cell, i) {
-        var w = now.curves[i];
-        if (w > 1e-6) ranks.forEach(function (rank, j) {
-          var part = look(rank), f = part * known(rank, cell.place + cell.bonus, cell.slope);
-          familiar[j] += w * f; all[j] += w * (f + (1 - part) * known(rank, cell.place, cell.slope));
-        });
-      });
-      return {all: all, familiar: familiar};
+      var now = read(belief), out = ranks.map(function () { return 0; });
+      curves.forEach(function (c, i) { if (now.curves[i] > 1e-5) ranks.forEach(function (rank, j) { out[j] += now.curves[i] * share(rank, c.place, c.slope); }); });
+      return out;
     };
     // How wide the estimate should stay after this word is answered: the smallest teaches the most.
     this.width = function (now, item) {
-      var at = knows(item), yes = [0, 0, 0], no = [0, 0, 0];
-      for (var i = 0; i < cells.length; i += 1) {
+      var claim = 0, lucky = 0, left = 0, seen = {no: [0, 0, 0], right: [0, 0, 0], wrong: [0, 0, 0]};
+      habits.forEach(function (h, j) { claim += now.habits[j] * h.claim; lucky += now.habits[j] * h.claim * h.luck; });
+      var habit = {claim: claim, luck: lucky / claim};
+      curves.forEach(function (c, i) {
         var w = now.curves[i];
-        if (w < 1e-8) continue;
-        var says = at[i] * (1 - SLIP) + (1 - at[i]) * now.claim, l = cells[i].log, a = w * says, b = w - a;
-        yes[0] += a; yes[1] += a * l; yes[2] += a * l * l; no[0] += b; no[1] += b * l; no[2] += b * l * l;
-      }
-      return yes[2] - yes[1] * yes[1] / yes[0] + no[2] - no[1] * no[1] / no[0];
-    };
-    // How likely it is that this « yes » was said without knowing.
-    this.doubt = function (now, item) {
-      var k = 0;
-      knows(item).forEach(function (p, i) { k += p * now.curves[i]; });
-      return (1 - k) * now.claim / (k * (1 - SLIP) + (1 - k) * now.claim);
+        if (w < 1e-7) return;
+        var k = known(item.r, c.place, c.slope);
+        for (var outcome in seen) { var part = w * chance(outcome, k, habit), sums = seen[outcome]; sums[0] += part; sums[1] += part * c.log; sums[2] += part * c.log * c.log; }
+      });
+      for (var outcome in seen) if (seen[outcome][0] > 0) left += seen[outcome][2] - seen[outcome][1] * seen[outcome][1] / seen[outcome][0];
+      return left;
     };
   }
 
-  /* One sitting. next() gives what to show: a word {word, item} or, about a word claimed earlier,
-     {check: true, word, item, choices: [items], right}. answer(value) records it: yes or no for a word,
-     the place of the choice for a meaning (-1: no idea). carryOn() turns the quick one into the full one. */
+  /* One sitting. next() gives the word to show and its four meanings: {word, rank, item, choices, right}, or
+     {word, fake: true, choices, right: -1} for an invented one. answer(choice) records it: null for « I do not
+     know it », else the place of the meaning chosen (-1: no idea after all). back() takes the last answer away
+     and gives its word again. carryOn() turns the quick test into the full one. */
   function Sitting(pool, model, random, length, seen) {
     random = random || Math.random;
-    var fresh = pool.filter(function (w) { return !seen || !seen[w.w]; }), free = fresh.length > 160 ? fresh : pool.slice();
-    var fakes = shuffled(FAKES, random), spots = {}, answers = [], checks = [], current = null, self = this;
-    var belief = model.start(), reals = 0, toCheck = 0, since = 0;
+    var fresh = pool.filter(function (w) { return !seen || !seen[w.w]; }), free = fresh.length > 250 ? fresh : pool.slice();
+    var fakes = shuffled(FAKES, random), spots = {}, answers = [], current = null, self = this, belief = model.start(), again = null;
 
-    function plan(real, fake, meanings) {
+    function plan(real, fake) {
       var from = self.words, more = real + fake;
       for (var f = 0; f < fake; f += 1) spots[Math.max(OPENING.length, from + Math.floor((f + 0.25 + 0.7 * random()) * more / fake))] = true;
-      self.words += more; toCheck += meanings;
+      self.words += more;
     }
-    this.words = 0; this.answers = answers; this.checks = checks; this.length = length || "full";
-    plan(LENGTHS[this.length].real, LENGTHS[this.length].fake, LENGTHS[this.length].checks);
-
+    this.words = 0; this.answers = answers; this.length = length || "full";
+    plan(LENGTHS[this.length].real, LENGTHS[this.length].fake);
     this.carryOn = function () {
-      var q = LENGTHS.quick, f = LENGTHS.full;
       self.length = "full";
-      plan(f.real - q.real, f.fake - q.fake, f.checks - q.checks);
+      plan(LENGTHS.full.real - LENGTHS.quick.real, LENGTHS.full.fake - LENGTHS.quick.fake);
     };
-    function draw() {
-      var at;
+    function draw(reals) {
       if (reals < OPENING.length) {
         var target = Math.log(OPENING[reals]);
         free.sort(function (a, b) { return Math.abs(Math.log(a.r) - target) - Math.abs(Math.log(b.r) - target); });
-        at = Math.floor(random() * 4);
-      } else {
-        var now = model.read(belief), tried = {}, best = [];
-        for (var i = 0; i < 60; i += 1) tried[Math.floor(random() * free.length)] = true;
-        Object.keys(tried).forEach(function (k) { best.push([model.width(now, free[k]), Number(k)]); });
-        best.sort(function (a, b) { return a[0] - b[0]; });
-        at = best[Math.floor(random() * Math.min(3, best.length))][1];
+        return free.splice(Math.floor(random() * 8), 1)[0];
       }
-      reals += 1;
-      return free.splice(at, 1)[0];
-    }
-    function doubtful() {
-      var now = model.read(belief), best = null, most = 0;
-      answers.forEach(function (a) {
-        if (!a.yes || a.fake || a.item.a || a.checked) return;  // a word that looks familiar gives its meaning away
-        var doubt = model.doubt(now, a.item);
-        if (doubt > most) { most = doubt; best = a; }
-      });
-      return best;
+      var now = model.read(belief), tried = {}, best = [];
+      for (var i = 0; i < 48; i += 1) tried[Math.floor(random() * free.length)] = true;
+      Object.keys(tried).forEach(function (k) { best.push([model.width(now, free[k]), Number(k)]); });
+      best.sort(function (a, b) { return a[0] - b[0]; });
+      return free.splice(best[Math.floor(random() * Math.min(3, best.length))][1], 1)[0];
     }
     this.next = function () {
-      var left = self.words - answers.length, claim;
-      if (toCheck && answers.length > OPENING.length && since >= Math.floor(left / toCheck) && (claim = doubtful())) {
-        var others = claim.item.d.map(function (i) { return pool[i]; }), choices = shuffled(others.concat(claim.item), random);
-        current = {check: true, word: claim.word, item: claim.item, claim: claim, choices: choices, right: choices.indexOf(claim.item)};
-        return current;
+      if (again) { current = again; again = null; return current; }
+      if (answers.length >= self.words) return null;
+      var item;
+      if (spots[answers.length]) {
+        // The meanings of a real word met at this point: nothing gives the invented one away.
+        var near = Math.exp(model.estimate(belief).place), like = pool.reduce(function (a, b) { return Math.abs(b.r - near) < Math.abs(a.r - near) ? b : a; });
+        current = {fake: true, word: fakes.pop(), choices: shuffled(like.d.map(function (i) { return pool[i]; }).concat(like), random), right: -1};
+      } else {
+        item = draw(answers.filter(function (a) { return !a.fake; }).length);
+        var choices = shuffled(item.d.map(function (i) { return pool[i]; }).concat(item), random);
+        current = {rank: item.r, word: item.w, item: item, choices: choices, right: choices.indexOf(item)};
       }
-      if (!left) return null;
-      if (spots[answers.length]) current = {fake: true, word: fakes.pop()};
-      else { var item = draw(); current = {rank: item.r, word: item.w, item: item}; }
       return current;
     };
-    this.answer = function (value) {
-      if (current.check) {
-        current.ok = current.claim.checked = value === current.right ? "right" : "wrong";
-        model.check(belief, current.item, value === current.right);
-        checks.push(current); toCheck -= 1; since = 0;
-        return;
-      }
-      current.yes = Boolean(value);
-      if (current.fake) model.invented(belief, current.yes); else model.hear(belief, current.item, current.yes);
+    this.answer = function (choice) {
+      current.outcome = choice === null ? "no" : !current.fake && choice === current.right ? "right" : "wrong";
+      current.before = belief;
+      belief = model.hear(belief, current.item, current.outcome);
       if (seen) seen[current.word] = true;
-      answers.push(current); since += 1;
+      answers.push(current);
     };
-    this.estimate = function () { return model.estimate(belief); };
+    this.back = function () {
+      if (!answers.length) return null;
+      if (current && !current.outcome) { if (current.fake) fakes.push(current.word); else free.push(current.item); }
+      var last = answers.pop();
+      belief = last.before; last.outcome = null; again = last;
+      return last;
+    };
+    this.estimate = function (levels) { return model.estimate(belief, levels); };
     this.curve = function (ranks) { return model.curve(belief, ranks); };
   }
 
@@ -224,7 +200,7 @@
     return Math.max(step, Math.round(size / step) * step);
   }
 
-  var engine = {Sitting: Sitting, Model: Model, known: known, rounded: rounded, CATALOG: CATALOG, FAKES: FAKES, LENGTHS: LENGTHS};
+  var engine = {Sitting: Sitting, Model: Model, known: known, rounded: rounded, CATALOG: CATALOG, FAKES: FAKES, LENGTHS: LENGTHS, KIN: KIN};
   if (typeof module !== "undefined" && module.exports) { module.exports = engine; return; }
 
   // MARK: - The page: one sky (sky.js), three moments — before, the words, the result
@@ -232,11 +208,12 @@
   var box = document.getElementById("sizeTest"), data = document.getElementById("sizeTestData");
   if (!box || !data || !root.WordSky) return;
   var page = JSON.parse(data.textContent), ui = page.ui, lang = document.documentElement.lang;
-  var pool = page.words.map(function (w) { return {r: w[0], w: w[1], t: w[2], a: w[3], d: w[4]}; });
+  var pool = page.words.map(function (w) { return {r: w[0], w: w[1], t: w[2], d: w[3]}; });
   var model = new Model(page.alike), seen = {}, trace = [];  // seen: a second sitting draws other words
   var find = function (name) { return document.querySelector("[data-" + name + "]"); };
   var views = box.querySelectorAll("[data-view]"), after = find("after"), rings = find("rings"), canvas = find("sky");
-  var sky = root.WordSky(canvas), sitting, item, outcome, before, busy = false, state = "intro", calm = sky.calm;
+  var sky = root.WordSky(canvas), sitting, item, asking = false, outcome, before, busy = false, state = "intro", calm = sky.calm;
+  var STARTS = page.levels.map(function (l) { return l[1]; });
   var SVG = "http://www.w3.org/2000/svg", R = CATALOG;
 
   function number(value) {
@@ -268,7 +245,7 @@
     return {x: spot.left - base.left + spot.width / 2, y: spot.top - base.top + spot.height / 2, r: Math.min(spot.width, spot.height) / 2};
   }
 
-  // MARK: The rings over the sky: the app's levels, the finger, the year to come, the challenge
+  // MARK: The rings over the sky: the app's levels, the finger, the challenge
 
   function ring(cls, rank, label, angle) {
     var view = sky.view(), r = sky.radius(rank) * view.r, group = document.createElementNS(SVG, "g"), circle = document.createElementNS(SVG, "circle");
@@ -286,12 +263,33 @@
     return group;
   }
   function clear(cls) { rings.querySelectorAll(cls ? "." + cls : "g").forEach(function (g) { g.remove(); }); }
-  // The level reached and the next one, never the whole ladder: two rings are read at a glance.
-  function levels() {
+  /* The six levels, like the graduations of an instrument: the disc inside a ring holds as many stars as the
+     level asks words. Thin and quiet, but for the level reached. */
+  function levels(reached) {
     clear();
-    var next = page.levels.findIndex(function (l) { return l[1] > outcome.size; });
-    if (next < 0) next = page.levels.length;
-    page.levels.slice(Math.max(1, next - 1), next + 1).forEach(function (l, i) { ring("ring ring--level", l[1], l[0], i ? -1.05 : -2.1); });
+    var view = sky.view(), scale = document.createElementNS(SVG, "g"), names = [], tight = view.r < 230;
+    function put(tag, values, cls) {
+      var node = document.createElementNS(SVG, tag);
+      Object.keys(values).forEach(function (key) { node.setAttribute(key, values[key]); });
+      if (cls) node.setAttribute("class", cls);
+      return node;
+    }
+    page.levels.forEach(function (l, i) {
+      var edge = function (rank) { return sky.radius(rank) * view.r; }, step = edge(6500) - edge(4500), from = edge(l[1]), on = i === reached;
+      if (i) {
+        // A dark groove, then the hairline: the ring reads as well among the lit stars as in the dark.
+        scale.appendChild(put("circle", {cx: view.x, cy: view.y, r: from}, "under"));
+        scale.appendChild(put("circle", {cx: view.x, cy: view.y, r: from}, on || i - 1 === reached ? "is-edge" : ""));
+      }
+      var up = i ? from + step / 2 : edge(1500) * 0.56, aside = step < 12.5 ? (i % 2 ? 10 : -10) : 0, half = on ? (tight ? 13 : 17) : tight ? 10 : 12, tall = on ? (tight ? 16 : 22) : tight ? 13 : 16;
+      names.push(put("rect", {x: view.x + aside - half, y: view.y - up - tall / 2, width: half * 2, height: tall, rx: tall / 2}, on ? "is-on" : ""));
+      var name = put("text", {x: view.x + aside, y: view.y - up + (tight ? (on ? 4.2 : 3.6) : on ? 5 : 4.2)}, (on ? "is-on" : "") + (tight ? " is-small" : ""));
+      name.textContent = l[0]; names.push(name);
+    });
+    // The level reached is drawn last, over its neighbours.
+    names.sort(function (a, b) { return a.classList.contains("is-on") - b.classList.contains("is-on"); }).forEach(function (name) { scale.appendChild(name); });
+    scale.setAttribute("class", "levels");
+    rings.appendChild(scale);
     if (page.challenge) ring("ring ring--challenge", page.challenge, number(page.challenge), 1.57);
   }
 
@@ -325,42 +323,49 @@
   }
   function enter() {
     after.hidden = true;
-    split(false); clear(); sky.waves(false); sky.glow(0, 500); sky.settle(1, 0);
+    clear(); sky.waves(false); sky.glow(0, 500); sky.dim(0, 300);
     // The lights go out from the rim to the centre: every star is to be lit again, by the answers.
     if (calm) sky.front(0); else sky.run(700, function (t) { if (state === "question") sky.front(1.05 * (1 - t) * (1 - t)); });
     show("question");
     ask();
-    sky.fit(); sky.camera(stage(), 900);
+    sky.fit(); sky.camera(stage(), 900).then(function () { if (state === "question") levels(); });
     box.scrollIntoView({block: "start", behavior: calm ? "auto" : "smooth"});
-    find("yes").focus({preventScroll: true});
+    find("question").focus({preventScroll: true});
   }
 
   function ask() {
     item = sitting.next();
     if (!item) { finish(); return; }
-    var word = find("word"), done = sitting.answers.length, meanings = find("meanings");
+    present();
+  }
+  function present() {
+    var word = find("word"), done = sitting.answers.length;
     word.textContent = item.word;
     word.style.transform = "";
     word.classList.remove("is-new"); void word.offsetWidth; word.classList.add("is-new");
-    find("progress").textContent = item.check ? fill(ui.check_progress, {n: sitting.checks.length + 1}) : fill(ui.progress, {n: done + 1, total: sitting.words});
+    find("progress").textContent = fill(ui.progress, {n: done + 1, total: sitting.words});
     find("bar").style.transform = "scaleX(" + done / sitting.words + ")";
-    find("question").textContent = item.check ? ui.check_ask : ui.question;
-    var moved = meanings.hidden === Boolean(item.check);
-    find("answers").hidden = Boolean(item.check); meanings.hidden = !item.check;
-    if (item.check) offer(meanings);
-    if (moved && done) sky.camera(stage(), 350);  // four meanings leave the sky less room than two answers
+    doubt(false);
+  }
+  // Two times: is it known? then, after a yes, what does it mean? The word does not move.
+  function doubt(on) {
+    var held = find("reply").contains(document.activeElement);
+    asking = on;
+    find("question").textContent = on ? ui.check_ask : ui.question;
+    find("answers").hidden = on; find("meanings").hidden = !on;
+    find("back").disabled = !on && !sitting.answers.length;
+    if (on) offer(find("meanings"));
+    if (held) find("question").focus({preventScroll: true});  // the button that had the focus is gone: a screen reader goes on from the question
   }
   function offer(meanings) {
     meanings.replaceChildren();
     item.choices.map(function (w) { return w.t; }).concat(ui.check_none).forEach(function (text, i, all) {
-      var button = element("button", text, i === all.length - 1 ? "is-none" : "");
+      var none = i === all.length - 1, button = element("button", "", none ? "is-none" : "");
       button.type = "button";
-      button.addEventListener("click", function () { settle(i === all.length - 1 ? -1 : i); });
+      button.append(element("kbd", none ? "0" : String(i + 1)), element("span", text));
+      button.addEventListener("click", function () { settle(none ? -1 : i); });
       meanings.appendChild(button);
     });
-    // Its star shines again: this is the word one said one knew.
-    sky.drop(function (m) { return m.word === item.word; });
-    sky.mark(item.item.r, true, angleOf(item.item.r), item.word);
   }
 
   // The word flies to its own star. An invented word gets a place like any other: nothing gives it away.
@@ -368,6 +373,7 @@
     var rank = answer.fake ? Math.max(200, Math.min(R, Math.exp(sitting.estimate().place) * (0.6 + Math.random()))) : answer.rank;
     var angle = answer.fake ? Math.random() * 6.28 : angleOf(rank);
     if (calm) { sky.mark(rank, yes, angle, answer.word); return; }
+    var asked = sitting;
     var word = find("word"), from = word.getBoundingClientRect(), base = box.getBoundingClientRect(), ghost = element("p", answer.word, "sky__word sky__ghost", true);
     ghost.setAttribute("aria-hidden", "true");
     ghost.style.left = from.left - base.left + "px"; ghost.style.top = from.top - base.top + "px"; ghost.style.width = from.width + "px";
@@ -375,37 +381,52 @@
     var to = sky.at(rank, angle), dx = to.x - (from.left - base.left + from.width / 2), dy = to.y - (from.top - base.top + from.height / 2);
     ghost.animate([{transform: "none", opacity: 1}, {transform: "translate(" + dx * 0.55 + "px," + dy * 0.5 + "px) scale(.52)", opacity: 0.95, offset: 0.55},
       {transform: "translate(" + dx + "px," + dy + "px) scale(.04)", opacity: 0.4}], {duration: 460, easing: "cubic-bezier(.4,0,.3,1)"})
-      .onfinish = function () { ghost.remove(); if (state === "question" && !answer.checked) sky.mark(rank, yes, angle, answer.word); };
+      .onfinish = function () { ghost.remove(); if (asked === sitting && answer.outcome && state !== "intro") sky.mark(rank, yes, angle, answer.word); };
   }
   function note() {
     var e = sitting.estimate(), last = sitting.answers[sitting.answers.length - 1];
-    if (item.check) trace.pop();  // a meaning sharpens the point of the last word
-    trace.push({n: sitting.answers.length, size: e.size, low: e.low, high: e.high, yes: last.yes, fake: last.fake});
+    trace.push({n: sitting.answers.length, size: e.size, low: e.low, high: e.high, yes: last.outcome === "right", fake: last.fake});
+  }
+  function record(choice) {
+    var said = item;
+    sitting.answer(choice);
+    note();
+    launch(said, said.outcome === "right");
   }
 
   function reply(yes) {
-    if (busy || state !== "question" || item.check) return;
+    if (busy || state !== "question" || asking) return;
+    if (yes) { doubt(true); return; }
     busy = true;  // one word, one answer, even when a finger lands twice
-    sitting.answer(yes);
-    note();
-    launch(item, yes);
+    record(null);
     window.setTimeout(function () { busy = false; }, 120);
     ask();
   }
-  // The meaning chosen: the right one shows, and a star lit too soon goes out.
+  // The meaning chosen: the right one shows. An invented word gives itself away.
   function settle(choice) {
-    if (busy || state !== "question" || !item.check) return;
+    if (busy || state !== "question" || !asking) return;
     busy = true;
-    var right = choice === item.right, buttons = find("meanings").children, asked = item;
-    sitting.answer(choice);
-    note();
-    buttons[item.right].classList.add("is-right");
-    if (!right) {
-      if (choice >= 0) buttons[choice].classList.add("is-wrong");
-      sky.drop(function (m) { return m.word === asked.word; });
-      sky.mark(asked.item.r, false, angleOf(asked.item.r), asked.word);
-    }
-    window.setTimeout(function () { busy = false; ask(); }, right ? 420 : 1300);
+    var right = !item.fake && choice === item.right, buttons = find("meanings").children;
+    if (item.fake) { find("question").textContent = ui.invented_said; find("meanings").classList.add("is-void"); }
+    else buttons[item.right].classList.add("is-right");
+    if (!right && choice >= 0) buttons[choice].classList.add("is-wrong");
+    window.setTimeout(function () {
+      busy = false;
+      if (state !== "question") return;
+      find("meanings").classList.remove("is-void");
+      record(choice); ask();
+    }, right ? 380 : 1300);
+  }
+  // One step back: from the meanings to the word, then to the word before.
+  function back() {
+    if (busy || state !== "question") return;
+    if (asking) { doubt(false); return; }
+    var last = sitting.back();
+    if (!last) return;
+    trace.pop();
+    sky.drop(function (m) { return m.word === last.word; });
+    item = sitting.next();
+    present();
   }
 
   // The word follows the finger, as a card does in the app: right for yes, left for no.
@@ -416,7 +437,7 @@
       word.style.transform = dx ? "translateX(" + dx + "px) rotate(" + dx / 22 + "deg)" : "";
       find("yes").classList.toggle("is-near", dx > 56); find("no").classList.toggle("is-near", dx < -56);
     }
-    card.addEventListener("pointerdown", function (event) { if (event.target.closest("button") || item.check) return; start = event.clientX; word.classList.add("is-held"); card.setPointerCapture(event.pointerId); });
+    card.addEventListener("pointerdown", function (event) { if (event.target.closest("button") || asking) return; start = event.clientX; word.classList.add("is-held"); card.setPointerCapture(event.pointerId); });
     card.addEventListener("pointermove", function (event) { if (start !== null) lean(event.clientX - start); });
     function drop() {
       if (start === null) return;
@@ -440,9 +461,9 @@
   }
 
   function finish() {
-    var answers = sitting.answers, e = sitting.estimate(), size = rounded(e.size), lines = sitting.curve(GRID), quick = sitting.length === "quick";
-    var level = page.levels.filter(function (l) { return e.size >= l[1]; }).pop()[0];
-    outcome = {size: size, low: rounded(e.low), high: rounded(e.high), answers: answers, points: lines.all, given: Math.round(size * e.given / 100) * 100};
+    var answers = sitting.answers, e = sitting.estimate(), size = rounded(e.size), points = sitting.curve(GRID), quick = sitting.length === "quick";
+    var level = page.levels.filter(function (l) { return e.size >= l[1]; }).length - 1, odds = sitting.estimate(STARTS).levels;
+    outcome = {size: size, low: rounded(e.low), high: rounded(e.high), answers: answers, points: points, level: level};
     var sum = 0, total = new Float32Array(R + 1);
     for (var rank = 1; rank <= R; rank += 1) { sum += shareAt(rank); total[rank] = sum; }
 
@@ -450,14 +471,14 @@
     box.setAttribute("data-length", sitting.length);
     find("count").textContent = number(size);
     find("range").textContent = fill(ui.range, {a: number(outcome.low), b: number(outcome.high)});
-    find("level").textContent = fill(ui.level, {level: level});
+    grade(level, odds);
     find("more").hidden = !quick; find("again").hidden = quick;
     find("share").classList.toggle("sky__start", !quick); find("share").classList.toggle("sky__quiet", quick);
     find("status").textContent = quick ? ui.more_note : before && before.high - before.low > outcome.high - outcome.low ? fill(ui.narrowed, {a: number(before.low), b: number(before.high)}) : "";
     var gap = page.challenge ? size - page.challenge : 0;
     find("probe").textContent = gap ? fill(gap > 0 ? ui.challenge_more : ui.challenge_less, {d: number(Math.abs(gap))}) : ui.sky_hint;
     canvas.setAttribute("aria-valuenow", Math.round(Math.max(300, Math.exp(e.place))));
-    details(); year(); sky.fit();
+    key(); details(); sky.fit();
 
     var end = stage(), near = 7, close = {x: end.x, y: end.y, r: end.r * near}, first = 0.14;
     function lit(value) {
@@ -467,7 +488,7 @@
     }
     function settled() {
       box.classList.remove("is-counting");
-      lit(1.05); levels(); year();
+      lit(1.05); levels(outcome.level);
       // After « be more precise », the band starts as wide as it was and closes in.
       var from = before || {low: 1, high: R};
       sky.run(before ? 1800 : 900, function (t) {
@@ -479,17 +500,15 @@
       find("result").focus({preventScroll: true});
     }
     box.scrollIntoView({block: "start", behavior: "auto"});
-    var familiar = function (rank) { return between(lines.familiar, rank); };
-    sky.know(shareAt, size, familiar); clear();
-    if (calm) { sky.settle(0, 0); sky.glow(1, 0); sky.camera(end, 0); settled(); return; }
+    sky.know(shareAt, size); clear();
+    if (calm) { sky.dim(1, 0); sky.glow(1, 0); sky.camera(end, 0); settled(); return; }
     box.classList.add("is-counting");
     lit(0);
-    sky.settle(0, 500);
     sky.camera(close, 800).then(function () {
       sky.glow(1, 2600);
       return sky.run(900, function (t) { lit(first * (1 - Math.pow(1 - t, 2))); });
     }).then(function () {
-      sky.camera(end, 3600);
+      sky.camera(end, 3600); sky.dim(1, 3600);
       return sky.run(3600, function (t) {  // the light travels with the edge of what is visible
         var k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         lit(first * Math.pow(near * 1.07, k));
@@ -497,14 +516,22 @@
     }).then(settled);
   }
 
-  // The known words that look like those of the person's own language take another colour.
-  function split(on) {
-    var button = find("split");
-    if ((button.getAttribute("aria-pressed") === "true") === on) return;
-    button.setAttribute("aria-pressed", String(on));
-    sky.split(on ? 1 : 0, 700);
-    if (outcome) find("probe").textContent = on ? fill(ui.split_text, {k: number(outcome.given), n: number(outcome.size)}) : ui.sky_hint;
-    clear("ring--probe");
+  // The level, as large as the number: the one reached, its place among the six, and the neighbour that stays possible.
+  function grade(level, odds) {
+    var close = odds.map(function (p, i) { return [p, i]; }).filter(function (o) { return Math.abs(o[1] - level) === 1 && o[0] >= 0.2; }).sort(function (a, b) { return b[0] - a[0]; })[0];
+    find("level").textContent = page.levels[level][0];
+    find("level-near").textContent = close ? fill(ui.level_near, {level: page.levels[close[1]][0]}) : ui.level_sure;
+    var most = Math.max.apply(null, odds), ladder = find("ladder");
+    ladder.replaceChildren();
+    page.levels.forEach(function (l, i) {
+      var step = element("i", "", i === level ? "is-on" : ""), bar = element("b");
+      bar.style.transform = "scaleY(" + Math.max(0.05, odds[i] / most) + ")";
+      step.append(bar, element("span", l[0])); ladder.appendChild(step);
+    });
+  }
+  function key() {
+    var real = outcome.answers.filter(function (a) { return !a.fake; }), good = real.filter(function (a) { return a.outcome === "right"; }).length;
+    find("key-yes").textContent = fill(ui.key_yes, {n: good}); find("key-no").textContent = fill(ui.key_no, {n: real.length - good});
   }
 
   // One word of the stock stands for the ranks under the finger.
@@ -512,13 +539,21 @@
     rank = Math.max(1, Math.min(R, rank));
     var word = pool.reduce(function (best, w) { return Math.abs(Math.log(w.r / rank)) < Math.abs(Math.log(best.r / rank)) ? w : best; }, pool[0]);
     var shown = Math.max(10, Math.round(rank / 10) * 10), text = fill(ui.probe, {r: number(shown), w: word.w, p: percent(shareAt(rank))});
-    split(false);
     find("probe").textContent = text;
     clear("ring--probe"); ring("ring ring--probe", rank);
     canvas.setAttribute("aria-valuenow", Math.round(rank)); canvas.setAttribute("aria-valuetext", text);
   }
+  // An answered word under the pointer says what it was; elsewhere, the ranks around it.
   function follow(event) {
-    var base = canvas.getBoundingClientRect(), view = sky.view(), d = Math.hypot(event.clientX - base.left - view.x, event.clientY - base.top - view.y) / view.r;
+    var base = canvas.getBoundingClientRect(), view = sky.view(), star = sky.near(event.clientX - base.left, event.clientY - base.top, event.pointerType === "mouse" ? 13 : 22);
+    var said = star && outcome.answers.find(function (a) { return a.word === star.word; });
+    canvas.classList.toggle("is-star", Boolean(said));
+    if (said) {
+      find("probe").textContent = said.fake ? fill(ui.star_fake, {w: said.word}) : fill(ui[said.outcome === "right" ? "star_yes" : "star_no"], {w: said.word, t: said.item.t});
+      clear("ring--probe");
+      return;
+    }
+    var d = Math.hypot(event.clientX - base.left - view.x, event.clientY - base.top - view.y) / view.r;
     probe(d * d * R);
   }
   canvas.addEventListener("pointerdown", function (event) { if (state !== "result" || box.classList.contains("is-counting")) return; canvas.setPointerCapture(event.pointerId); follow(event); });
@@ -532,16 +567,8 @@
     probe(Number(canvas.getAttribute("aria-valuenow")) * move);
   });
 
-  // A year of new words, nine kept out of ten (what the reviews aim for), drawn as a wider ring.
-  function year() {
-    if (!outcome) return;
-    var pace = Number(find("pace").value), then = Math.min(R, outcome.size + 365 * pace * 0.9);
-    find("year").textContent = fill(ui.year, {d: pace, n: number(rounded(then))});
-    if (!box.classList.contains("is-counting")) { clear("ring--year"); ring("ring ring--year", then); }
-  }
-
   function details() {
-    var answers = outcome.answers, missed = answers.filter(function (a) { return !a.fake && (!a.yes || a.checked === "wrong"); }).sort(function (a, b) { return a.rank - b.rank; });
+    var answers = outcome.answers, missed = answers.filter(function (a) { return !a.fake && a.outcome !== "right"; }).sort(function (a, b) { return a.rank - b.rank; });
     trust();
     find("read-title").textContent = fill(ui.read_title, {n: number(outcome.size)});
     reader.apply(shareAt);
@@ -571,28 +598,28 @@
     var all = find("all");
     all.replaceChildren();
     answers.slice().sort(function (a, b) { return (a.rank || 1e9) - (b.rank || 1e9); }).forEach(function (a) {
-      var row = element("li", "", a.yes && a.checked !== "wrong" ? "is-yes" : "is-no");
-      row.append(element("b", a.word, "", true), element("span", a.fake ? ui.invented : a.item.t), element("i", a.checked === "wrong" ? ui.said_wrong : a.yes ? ui.said_yes : ui.said_no));
+      var row = element("li", "", a.outcome === "right" ? "is-yes" : "is-no");
+      row.append(element("b", a.word, "", true), element("span", a.fake ? ui.invented : a.item.t), element("i", {right: ui.said_yes, wrong: a.fake ? ui.said_fooled : ui.said_wrong, no: ui.said_no}[a.outcome]));
       all.appendChild(row);
     });
   }
 
-  /* What the answers are worth: one mark per invented word and per meaning asked. */
+  /* What the answers are worth: one mark per invented word, one per word said to be known. */
   function trust() {
-    var fakes = outcome.answers.filter(function (a) { return a.fake; }), taken = fakes.filter(function (a) { return a.yes; });
-    var checks = sitting.checks, wrong = checks.filter(function (c) { return c.ok === "wrong"; }).length;
+    var fakes = outcome.answers.filter(function (a) { return a.fake; }), taken = fakes.filter(function (a) { return a.outcome !== "no"; });
+    var claims = outcome.answers.filter(function (a) { return !a.fake && a.outcome !== "no"; }), wrong = claims.filter(function (a) { return a.outcome === "wrong"; }).length;
     function marks(name, list, bad) {
       var row = find(name);
       row.replaceChildren();
       list.forEach(function (one) { row.appendChild(element("i", "", bad(one) ? "is-bad" : "")); });
     }
-    marks("fake-marks", fakes, function (a) { return a.yes; });
-    marks("check-marks", checks, function (c) { return c.ok === "wrong"; });
+    marks("fake-marks", fakes, function (a) { return a.outcome !== "no"; });
+    marks("check-marks", claims, function (a) { return a.outcome === "wrong"; });
     find("fakes").textContent = fill(ui["fake_" + (taken.length > 1 ? "n" : taken.length)], {k: taken.length, n: fakes.length, words: taken.map(function (a) { return quoted(a.word); }).join(", ")});
-    find("checked").hidden = !checks.length;
-    find("checks").textContent = fill(ui.checks, {k: checks.length - wrong, n: checks.length});
-    var doubt = taken.length / fakes.length + (checks.length ? wrong / checks.length : 0);
-    find("trust").textContent = ui[taken.length / fakes.length > 0.4 || doubt > 0.7 ? "trust_low" : taken.length || wrong > 1 ? "trust_some" : "trust_high"];
+    find("checked").hidden = !claims.length;
+    find("checks").textContent = fill(ui.checks, {k: claims.length - wrong, n: claims.length});
+    var miss = claims.length ? wrong / claims.length : 0;
+    find("trust").textContent = ui[miss > 0.5 ? "trust_low" : miss > 0.2 || taken.length > 1 ? "trust_some" : "trust_high"];
   }
 
   // MARK: How the estimate closes in, answer after answer (an example, then the person's own test)
@@ -656,7 +683,7 @@
     }
     text(ui.card_title, 218, 56, 500, serif, "#c8bda6");
     text(number(outcome.size), 432, 236, 560, serif, "#e9b854");
-    text(ui.card_unit, 536, 74, 530, serif, "#f0e8d7");
+    text(ui.card_unit + " · " + page.levels[outcome.level][0], 536, 74, 530, serif, "#f0e8d7");
     text(ui.card_ask, 1748, 74, 530, serif, "#f0e8d7");
     text(page.address, 1820, 38, 600, sans, "#e9b854");
     return new Promise(function (resolve) { paper.toBlob(resolve, "image/png"); });
@@ -685,22 +712,39 @@
   document.querySelectorAll("[data-start]").forEach(function (button) { button.addEventListener("click", function () { begin(button.getAttribute("data-start")); }); });
   find("again").addEventListener("click", function () { begin("full"); });
   find("more").addEventListener("click", carryOn);
-  find("split").addEventListener("click", function () { split(find("split").getAttribute("aria-pressed") !== "true"); });
   find("share").addEventListener("click", share);
-  find("pace").addEventListener("input", year);
   find("yes").addEventListener("click", function () { reply(true); });
   find("no").addEventListener("click", function () { reply(false); });
+  find("back").addEventListener("click", back);
+  // The stars part under the mouse, at every moment of the test; under a finger, once the sky is there to be touched.
+  box.addEventListener("pointermove", function (event) {
+    if (event.pointerType !== "mouse" && state !== "result") return;
+    var base = canvas.getBoundingClientRect();
+    sky.hand(event.clientX - base.left, event.clientY - base.top);
+  }, {passive: true});
+  ["pointerleave", "pointercancel"].forEach(function (name) { box.addEventListener(name, function () { sky.hand(); }); });
+  box.addEventListener("pointerup", function (event) { if (event.pointerType !== "mouse") sky.hand(); });
   document.addEventListener("keydown", function (event) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || state !== "question") return;
-    if (item.check) { if (/^[0-4]$/.test(event.key)) settle(Number(event.key) - 1); return; }
+    if (event.key === "Backspace") { event.preventDefault(); back(); return; }
+    if (asking) { if (/^[0-4]$/.test(event.key)) settle(Number(event.key) - 1); return; }
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); reply(event.key === "ArrowRight"); }
   });
+  /* One size for every word, invented or not: the largest at which the longest of them holds on one line. */
+  function set() {
+    var c = document.createElement("canvas").getContext("2d"), room = box.clientWidth - 48;
+    c.font = "530 100px Newsreader, Georgia, serif";
+    if (window.innerWidth >= 900) room = Math.min(430, room);
+    var widest = pool.map(function (w) { return w.w; }).concat(FAKES).reduce(function (most, w) { return Math.max(most, c.measureText(w).width); }, 0);
+    box.style.setProperty("--word", Math.min(80, Math.floor(room / widest * 102)) + "px");  // the letters are set 3 % closer than measured
+  }
   function place() {
+    set();
     sky.fit();
     sky.camera(stage(), 0);
-    if (state === "result" && outcome && !box.classList.contains("is-counting")) { levels(); band(outcome.low, outcome.high); year(); }
+    if (state === "result" && outcome && !box.classList.contains("is-counting")) { levels(outcome.level); band(outcome.low, outcome.high); }
     funnel(find("path"), trace.length && state === "result" ? trace : page.example, trace.length && state === "result");
-    if (state === "intro") { clear(); if (page.challenge) ring("ring ring--challenge", page.challenge, number(page.challenge), -1.57); }
+    if (state !== "result") levels();
   }
   var wide = 0;
   window.addEventListener("resize", function () {  // a phone's address bar changes the height only: the sky stays put
@@ -712,6 +756,16 @@
   show("intro");
   // Before the test the sky shows what is at stake: that of someone who knows 6 000 words.
   sky.know(function (rank) { return 1 / (1 + Math.pow(rank / 5200, 2.1)); }, 6000);
+  // The two lengths, word for star.
+  document.querySelectorAll("canvas[data-dots]").forEach(function (mini) {
+    var c = mini.getContext("2d"), side = mini.width, count = Number(mini.getAttribute("data-dots"));
+    for (var n = 0; n < count; n += 1) {
+      var r = Math.sqrt((n + 0.5) / count) * side * 0.43, x = side / 2 + r * Math.cos(angleOf(n)), y = side / 2 + r * Math.sin(angleOf(n)), dot = side * (n % 5 ? 0.019 : 0.03);
+      c.fillStyle = mini.getAttribute("data-ink");
+      c.globalAlpha = n % 3 ? 1 : 0.6;
+      c.beginPath(); c.arc(x, y, dot, 0, 6.2832); c.fill();
+    }
+  });
   // Each level's own small sky: one star for fifty words. (0.7549, not the golden 0.618 that already sets the angle: the lit stars would gather on one side.)
   document.querySelectorAll("canvas[data-mini]").forEach(function (mini) {
     var c = mini.getContext("2d"), side = mini.width, size = Number(mini.getAttribute("data-mini"));
@@ -724,6 +778,9 @@
   });
   sky.front(1.05); sky.glow(1, 0);
   place();
-  if (document.fonts) document.fonts.ready.then(function () { if (state === "intro") place(); });
+  if (document.fonts) {
+    document.fonts.ready.then(function () { if (state === "intro") place(); });
+    document.fonts.load("530 100px Newsreader").then(set, function () {});
+  }
   sky.waves(true);
 })(typeof window === "undefined" ? this : window);

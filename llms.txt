@@ -24,7 +24,7 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 
 - [Home, in English](https://vocalibur.app/en/): how the app works, free plan and Premium
 - [Accueil en français](https://vocalibur.app/fr/) · [Inicio en español](https://vocalibur.app/es/) · [Home in italiano](https://vocalibur.app/it/) · [Startseite auf Deutsch](https://vocalibur.app/de/)
-- [English vocabulary size test](https://vocalibur.app/en/english-vocabulary-size-test/): free, no account, 30 words in 1 minute or 72 words with meaning checks in 4 minutes; estimates how many of 30,000 English words you know, with its margin of error. Also in [French](https://vocalibur.app/fr/test-vocabulaire-anglais/), [Spanish](https://vocalibur.app/es/test-vocabulario-ingles/), [Italian](https://vocalibur.app/it/test-vocabolario-inglese/) and [German](https://vocalibur.app/de/englisch-wortschatztest/)
+- [English vocabulary size test](https://vocalibur.app/en/english-vocabulary-size-test/): free, no account, 30 words in 2 minutes or 72 in 5, each “yes” checked by choosing the meaning among four; estimates how many of 30,000 English words you know, with its margin of error and a CEFR level from A1 to C2. Also in [French](https://vocalibur.app/fr/test-vocabulaire-anglais/), [Spanish](https://vocalibur.app/es/test-vocabulario-ingles/), [Italian](https://vocalibur.app/it/test-vocabolario-inglese/) and [German](https://vocalibur.app/de/englisch-wortschatztest/)
 - [The 1,000 most common English words](https://vocalibur.app/en/1000-most-common-english-words/): ranked, with part of speech, level and a short definition
 - [Help](https://vocalibur.app/en/support/)
 - [Privacy policy](https://vocalibur.app/en/privacy/)
