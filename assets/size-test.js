@@ -6,20 +6,23 @@
      place, slope   where along the frequency order they stop knowing, and how sharply;
      claim          how often they say « I know it » of a word they do not know;
      luck           how often they then find the meaning all the same (a guess, a half-knowledge).
-   The next word is the one whose answer will narrow the estimate most. Words that look like the reader's
-   own language are never asked (they would measure French, not English): the engine counts them at KIN,
-   the lead they have over the others in published tests. Everything runs in the page: nothing is stored or
-   sent. The engine also runs under Node: tools/size_test_sim.js checks it on simulated learners. */
+   The number given is the place itself, the rank where one word in two is still known (24 Dec 2026). Until
+   then the engine gave the sum of the words known over all 30 000 ranks: a third of it came from the look-alikes
+   and the rare words, which no answer had measured, and one person's 5 700 read 11 000. The place is what the
+   answers show, what the app counts, and what the six levels and the coverage table are made for.
+   The next word is the one whose answer will narrow it most. Words that look like the reader's own language
+   are never asked (they would measure French, not English) and nothing is added for them. Everything runs in
+   the page: nothing is stored or sent. The engine also runs under Node: tools/size_test_sim.js checks it on
+   simulated learners. */
 (function (root) {
   "use strict";
 
   var CATALOG = 30000, SLIP = 0.03, SURE = 0.96;  // a slip of the finger; the right meaning picked when the word is known
-  /* Cobb (2000), 148 French speakers: 79 % right on words of Greek or Latin origin, 39 % on the others.
-     Along a slope of 2, that gap is a lead of 0.9 in log rank. */
-  var KIN = 0.9;
   var LENGTHS = {quick: {real: 27, fake: 3}, full: {real: 66, fake: 6}};
   var OPENING = [400, 1600, 5000];  // the first words, from easy to less easy, then the engine chooses
-  // Beliefs before the first answer: [value, weight].
+  var STEP = 0.1;  // between two places of the grid, in log rank
+  // Beliefs before the first answer: [value, weight], and the place of most learners [middle, spread] in log rank.
+  var LIKELY = [Math.log(3500), 1.2];
   var SLOPES = [[1.3, 0.10], [1.6, 0.20], [2.0, 0.28], [2.5, 0.24], [3.1, 0.18]];
   var CLAIM = [[0.03, 0.18], [0.10, 0.22], [0.22, 0.24], [0.38, 0.20], [0.60, 0.16]];
   var LUCK = [[0.25, 0.3], [0.42, 0.4], [0.62, 0.3]];
@@ -43,24 +46,14 @@
     return out;
   }
 
-  /* What can be true of a person. alike: {edges, share}, the share of words that look like those of the
-     mother tongue in each stretch of ranks, or null. */
-  function Model(alike) {
-    var curves = [], habits = [], bins = [], count = 90, step = Math.log(CATALOG) / count;
-    function look(rank) {
-      if (!alike) return 0;
-      for (var i = alike.share.length - 1; i > 0; i -= 1) if (rank >= alike.edges[i]) return alike.share[i];
-      return alike.share[0];
-    }
-    // Share of the words known around a rank, look-alikes included.
-    function share(rank, place, slope) { var part = look(rank); return (1 - part) * known(rank, place, slope) + part * known(rank, place + KIN, slope); }
-    for (var b = 0; b < count; b += 1) bins.push([Math.exp((b + 0.5) * step), Math.exp((b + 1) * step) - Math.exp(b * step)]);
-    for (var place = Math.log(60); place <= Math.log(60000); place += 0.115) SLOPES.forEach(function (slope) {
-      var size = bins.reduce(function (sum, bin) { return sum + bin[1] * share(bin[0], place, slope[0]); }, 0);
-      curves.push({place: place, slope: slope[0], size: size, log: Math.log(size), prior: slope[1]});
+  // What can be true of a person.
+  function Model() {
+    var curves = [], habits = [];
+    for (var place = Math.log(60); place <= Math.log(45000); place += STEP) SLOPES.forEach(function (slope) {
+      curves.push({place: place, slope: slope[0], size: Math.min(CATALOG, Math.exp(place)), prior: slope[1] * Math.exp(-0.5 * Math.pow((place - LIKELY[0]) / LIKELY[1], 2))});
     });
     CLAIM.forEach(function (c) { LUCK.forEach(function (l) { habits.push({claim: c[0], luck: l[0], prior: c[1] * l[1]}); }); });
-    var order = curves.map(function (c, i) { return i; }).sort(function (a, b) { return curves[a].size - curves[b].size; }), H = habits.length;
+    var order = curves.map(function (c, i) { return i; }).sort(function (a, b) { return curves[a].place - curves[b].place; }), H = habits.length;
 
     // How likely each outcome is when the word is known with a chance k: no, the right meaning, a wrong one.
     function chance(outcome, k, habit) {
@@ -96,9 +89,15 @@
     this.read = read;
     this.estimate = function (belief, levels) {
       var now = read(belief), place = 0;
+      // Between two places of the grid, the one that shares the chances as asked.
       function quantile(q) {
-        for (var i = 0, sum = 0; i < order.length; i += 1) { sum += now.curves[order[i]]; if (sum >= q) return curves[order[i]].size; }
-        return curves[order[order.length - 1]].size;
+        for (var i = 0, sum = 0; i < order.length; i += SLOPES.length) {
+          var here = 0;
+          for (var j = 0; j < SLOPES.length; j += 1) here += now.curves[order[i + j]];
+          if (sum + here >= q) return Math.min(CATALOG, Math.exp(curves[order[i]].place + STEP * ((q - sum) / here - 0.5)));
+          sum += here;
+        }
+        return CATALOG;
       }
       curves.forEach(function (c, i) { place += now.curves[i] * c.place; });
       return {size: quantile(0.5), low: quantile(0.08), high: quantile(0.92), place: place,
@@ -110,7 +109,7 @@
     // Share of words known around each rank.
     this.curve = function (belief, ranks) {
       var now = read(belief), out = ranks.map(function () { return 0; });
-      curves.forEach(function (c, i) { if (now.curves[i] > 1e-5) ranks.forEach(function (rank, j) { out[j] += now.curves[i] * share(rank, c.place, c.slope); }); });
+      curves.forEach(function (c, i) { if (now.curves[i] > 1e-5) ranks.forEach(function (rank, j) { out[j] += now.curves[i] * known(rank, c.place, c.slope); }); });
       return out;
     };
     // How wide the estimate should stay after this word is answered: the smallest teaches the most.
@@ -122,7 +121,7 @@
         var w = now.curves[i];
         if (w < 1e-7) return;
         var k = known(item.r, c.place, c.slope);
-        for (var outcome in seen) { var part = w * chance(outcome, k, habit), sums = seen[outcome]; sums[0] += part; sums[1] += part * c.log; sums[2] += part * c.log * c.log; }
+        for (var outcome in seen) { var part = w * chance(outcome, k, habit), sums = seen[outcome]; sums[0] += part; sums[1] += part * c.place; sums[2] += part * c.place * c.place; }
       });
       for (var outcome in seen) if (seen[outcome][0] > 0) left += seen[outcome][2] - seen[outcome][1] * seen[outcome][1] / seen[outcome][0];
       return left;
@@ -200,7 +199,7 @@
     return Math.max(step, Math.round(size / step) * step);
   }
 
-  var engine = {Sitting: Sitting, Model: Model, known: known, rounded: rounded, CATALOG: CATALOG, FAKES: FAKES, LENGTHS: LENGTHS, KIN: KIN};
+  var engine = {Sitting: Sitting, Model: Model, known: known, rounded: rounded, CATALOG: CATALOG, FAKES: FAKES, LENGTHS: LENGTHS};
   if (typeof module !== "undefined" && module.exports) { module.exports = engine; return; }
 
   // MARK: - The page: one sky (sky.js), three moments — before, the words, the result
@@ -209,7 +208,7 @@
   if (!box || !data || !root.WordSky) return;
   var page = JSON.parse(data.textContent), ui = page.ui, lang = document.documentElement.lang;
   var pool = page.words.map(function (w) { return {r: w[0], w: w[1], t: w[2], d: w[3]}; });
-  var model = new Model(page.alike), seen = {}, trace = [];  // seen: a second sitting draws other words
+  var model = new Model(), seen = {}, trace = [];  // seen: a second sitting draws other words
   var find = function (name) { return document.querySelector("[data-" + name + "]"); };
   var views = box.querySelectorAll("[data-view]"), after = find("after"), rings = find("rings"), canvas = find("sky");
   var sky = root.WordSky(canvas), sitting, item, asking = false, outcome, before, busy = false, state = "intro", calm = sky.calm;
@@ -534,12 +533,24 @@
     find("key-yes").textContent = fill(ui.key_yes, {n: good}); find("key-no").textContent = fill(ui.key_no, {n: real.length - good});
   }
 
+  // The sentence under the sky holds in the two lines kept for it, or the page would move under the finger:
+  // a long meaning loses its last words.
+  function tell(sentence, values) {
+    var line = find("probe"), words = (values.t || "").replace(/\.$/, "").split(" ");
+    values.t = words.join(" ");
+    line.textContent = fill(sentence, values);
+    while (words.length > 2 && line.scrollHeight > line.clientHeight + 1) {
+      words.pop();
+      values.t = words.join(" ").replace(/[,;:.]$/, "") + "…";
+      line.textContent = fill(sentence, values).replace("….", "…");
+    }
+    return line.textContent;
+  }
   // One word of the stock stands for the ranks under the finger.
   function probe(rank) {
     rank = Math.max(1, Math.min(R, rank));
     var word = pool.reduce(function (best, w) { return Math.abs(Math.log(w.r / rank)) < Math.abs(Math.log(best.r / rank)) ? w : best; }, pool[0]);
-    var shown = Math.max(10, Math.round(rank / 10) * 10), text = fill(ui.probe, {r: number(shown), w: word.w, p: percent(shareAt(rank))});
-    find("probe").textContent = text;
+    var shown = Math.max(10, Math.round(rank / 10) * 10), text = tell(ui.probe, {r: number(shown), w: word.w, p: percent(shareAt(rank))});
     clear("ring--probe"); ring("ring ring--probe", rank);
     canvas.setAttribute("aria-valuenow", Math.round(rank)); canvas.setAttribute("aria-valuetext", text);
   }
@@ -549,7 +560,7 @@
     var said = star && outcome.answers.find(function (a) { return a.word === star.word; });
     canvas.classList.toggle("is-star", Boolean(said));
     if (said) {
-      find("probe").textContent = said.fake ? fill(ui.star_fake, {w: said.word}) : fill(ui[said.outcome === "right" ? "star_yes" : "star_no"], {w: said.word, t: said.item.t});
+      tell(ui[said.fake ? "star_fake" : said.outcome === "right" ? "star_yes" : "star_no"], {w: said.word, t: said.fake ? "" : said.item.t});
       clear("ring--probe");
       return;
     }
