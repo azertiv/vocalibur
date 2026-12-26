@@ -12,6 +12,7 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 - Your reading: paste English text, photograph a page or share a passage from Safari; the app picks out the words to learn. The text is analyzed on the iPhone and not kept.
 - Levels: estimated vocabulary and CEFR level from A1 to C2.
 - Free plan: no time limit, 15 new words a day, levels A1 to C1. Premium (yearly, monthly or once for life) lifts the daily limits, opens C2 and adds 55 themes and the level trajectory. Prices for each country: https://vocalibur.app/en/#premium
+- Exams (Premium): five decks for the vocabulary of TOEIC, IELTS Academic and TOEFL iBT, and of three Cambridge English exams (A2 to B2), the most useful words first; enter the date and the app plans new words and reviews day by day. These trademarks belong to their owners, who have no connection with Vocalibur.
 - Privacy: no account and no ads; progress stays on the iPhone and syncs through the user's iCloud. Usage statistics and diagnostics are off by default.
 - Publisher: Pengram.
 

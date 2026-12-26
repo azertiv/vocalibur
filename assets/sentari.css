@@ -226,6 +226,7 @@ button,a{touch-action:manipulation}
 .feature:nth-child(even) .feature__media{order:-1}
 .feature__copy h2{margin-top:10px;font-size:34px}
 .feature__copy>p{margin-top:16px;font-size:17px;line-height:1.62}
+.feature__copy>.feature__link{margin-top:10px}
 .feature__copy .feature__detail{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
 .feature__media{min-width:0}
 .stage{position:relative;width:100%;max-width:480px;margin:0 auto}
@@ -249,6 +250,8 @@ button,a{touch-action:manipulation}
 .stage--progress{padding-bottom:150px}
 .stage--progress .stage__traj{position:absolute;right:-5%;bottom:0;width:58%}
 .stage--progress .stage__traj .premium-badge{position:absolute;top:-11px;left:18px;z-index:1;background:var(--card)}
+.stage--exams{max-width:400px}
+.stage--exams img{border-radius:22px;box-shadow:var(--shadow)}
 .stage--themes{max-width:420px;perspective:1100px}
 .stage--themes img{transform:rotateX(14deg) rotateZ(-6deg);transition:transform .5s cubic-bezier(.2,.7,.3,1)}
 .stage--themes:hover img{transform:none}
@@ -869,7 +872,8 @@ html:lang(en) .has-examples .verbs:not(.lex) tr{grid-template-columns:2.6em 1.2f
 .try--card picture:last-child{left:66px;top:56px;width:172px;transform:rotate(5deg)}
 .try--level picture{left:22px;top:50%;width:246px;transform:translateY(-50%) rotate(-3deg)}
 .try--level img{border-radius:14px}
-.try--level{grid-template-columns:276px minmax(0,1fr) auto}
+.try--exam picture{left:26px;top:50%;width:226px;transform:translateY(-50%) rotate(-3deg)}
+.try--level,.try--exam{grid-template-columns:276px minmax(0,1fr) auto}
 @media (min-width:900px){.try{margin-inline:-80px}}
 .try__text{padding:28px 0}
 .try__title{font:560 25px/1.16 var(--serif);letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
@@ -1680,11 +1684,11 @@ html[lang="de"] .book:not(.book--large) .book__title{font-size:13.4px;letter-spa
   .prose h2{font-size:26px}
   .article-cta{flex-direction:column;align-items:flex-start}
   .article-cta .button{width:100%}
-  .try,.try--level{grid-template-columns:minmax(0,1fr);padding:0}
+  .try,.try--level,.try--exam{grid-template-columns:minmax(0,1fr);padding:0}
   .try__shot{min-height:0;height:206px;overflow:hidden}
   .try--card picture:first-child{left:4%;top:34px;width:54%}
   .try--card picture:last-child{left:43%;top:26px;width:54%}
-  .try--level picture{left:9%;top:30px;width:82%;transform:rotate(-3deg)}
+  .try--level picture,.try--exam picture{left:9%;top:30px;width:82%;transform:rotate(-3deg)}
   .try__text{position:relative;padding:22px 20px 24px;background:var(--band-amber)}
   .try .button{width:100%}
   .related{padding:38px 0 56px}
