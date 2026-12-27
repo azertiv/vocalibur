@@ -210,6 +210,7 @@
   var pool = page.words.map(function (w) { return {r: w[0], w: w[1], t: w[2], d: w[3]}; });
   var model = new Model(), seen = {}, trace = [];  // seen: a second sitting draws other words
   var find = function (name) { return document.querySelector("[data-" + name + "]"); };
+  // On another site (/embed/test/) the page is the sky alone: no « after », no scrolling of the page that holds it.
   var views = box.querySelectorAll("[data-view]"), after = find("after"), rings = find("rings"), canvas = find("sky");
   var sky = root.WordSky(canvas), sitting, item, asking = false, outcome, before, busy = false, state = "intro", calm = sky.calm;
   var STARTS = page.levels.map(function (l) { return l[1]; });
@@ -321,14 +322,14 @@
     enter();
   }
   function enter() {
-    after.hidden = true;
+    if (after) after.hidden = true;
     clear(); sky.waves(false); sky.glow(0, 500); sky.dim(0, 300);
     // The lights go out from the rim to the centre: every star is to be lit again, by the answers.
     if (calm) sky.front(0); else sky.run(700, function (t) { if (state === "question") sky.front(1.05 * (1 - t) * (1 - t)); });
     show("question");
     ask();
     sky.fit(); sky.camera(stage(), 900).then(function () { if (state === "question") levels(); });
-    box.scrollIntoView({block: "start", behavior: calm ? "auto" : "smooth"});
+    if (after) box.scrollIntoView({block: "start", behavior: calm ? "auto" : "smooth"});
     find("question").focus({preventScroll: true});
   }
 
@@ -477,7 +478,7 @@
     var gap = page.challenge ? size - page.challenge : 0;
     find("probe").textContent = gap ? fill(gap > 0 ? ui.challenge_more : ui.challenge_less, {d: number(Math.abs(gap))}) : ui.sky_hint;
     canvas.setAttribute("aria-valuenow", Math.round(Math.max(300, Math.exp(e.place))));
-    key(); details(); sky.fit();
+    key(); if (after) details(); sky.fit();
 
     var end = stage(), near = 7, close = {x: end.x, y: end.y, r: end.r * near}, first = 0.14;
     function lit(value) {
@@ -494,11 +495,10 @@
         var k = 1 - Math.pow(1 - t, 3);
         if (state === "result") band(from.low * Math.pow(outcome.low / from.low, k), from.high * Math.pow(outcome.high / from.high, k));
       });
-      after.hidden = false;
-      funnel(find("path"), trace, true);
+      if (after) { after.hidden = false; funnel(find("path"), trace, true); }
       find("result").focus({preventScroll: true});
     }
-    box.scrollIntoView({block: "start", behavior: "auto"});
+    if (after) box.scrollIntoView({block: "start", behavior: "auto"});
     sky.know(shareAt, size); clear();
     if (calm) { sky.dim(1, 0); sky.glow(1, 0); sky.camera(end, 0); settled(); return; }
     box.classList.add("is-counting");
@@ -719,7 +719,7 @@
 
   // MARK: Start
 
-  var reader = root.WordReader(find("reader"));
+  var reader = after && root.WordReader(find("reader"));
   document.querySelectorAll("[data-start]").forEach(function (button) { button.addEventListener("click", function () { begin(button.getAttribute("data-start")); }); });
   find("again").addEventListener("click", function () { begin("full"); });
   find("more").addEventListener("click", carryOn);
@@ -754,7 +754,7 @@
     sky.fit();
     sky.camera(stage(), 0);
     if (state === "result" && outcome && !box.classList.contains("is-counting")) { levels(outcome.level); band(outcome.low, outcome.high); }
-    funnel(find("path"), trace.length && state === "result" ? trace : page.example, trace.length && state === "result");
+    if (after) funnel(find("path"), trace.length && state === "result" ? trace : page.example, trace.length && state === "result");
     if (state !== "result") levels();
   }
   var wide = 0;

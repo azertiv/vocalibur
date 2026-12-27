@@ -1762,3 +1762,44 @@ html[lang="de"] .book:not(.book--large) .book__title{font-size:13.4px;letter-spa
   tr,details,.tldr{break-inside:avoid}
   h2,h3,caption{break-after:avoid}
 }
+
+
+/* Pages for those who teach, share or run a site (guides.py) */
+.guide{max-width:var(--content);margin:0 auto;padding:0 24px 72px}
+.guide__head{max-width:760px;padding-bottom:12px}
+.guide__head h1{font-size:clamp(34px,4.6vw,52px);line-height:1.06;letter-spacing:-.035em}
+.guide__head p{margin-top:16px;font-size:19px;line-height:1.55;color:var(--ink-soft)}
+.guide>.prose,.guide>.faq-block,.guide>.copy{max-width:760px}
+.guide .class{margin-top:34px}
+.guide>.prose{margin-top:54px}
+.guide .anki-card+.decks{margin-top:44px}
+.guide .rack{margin-top:58px;padding-bottom:0}
+.class__more{margin-top:14px}
+.sheet-more{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:-14px!important;font-size:16px}
+.fig--calendar+.copy{margin:-18px 0 30px;font-size:15px}
+.anki-card{display:grid;grid-template-columns:1fr 1fr;max-width:760px;margin:34px 0 0;border:1px solid var(--line-strong);border-radius:20px;background:var(--card);overflow:hidden}
+.anki-card>div{display:grid;align-content:start;justify-items:center;gap:8px;min-height:232px;padding:20px 22px 26px;text-align:center}
+.anki-card>div+div{border-left:1px dashed var(--line-strong)}
+.anki-card small{justify-self:start;font:600 13px/1.4 var(--sans);color:var(--ink-faint)}
+.anki-card b{font:600 38px/1.2 var(--serif)}
+.anki-card i{font-style:normal;font-size:20px;color:var(--amber-deep)}
+.anki-card strong{font-size:19px}
+.anki-card span{font-size:16px;line-height:1.45;color:var(--ink-soft)}
+.anki-card span b{font:inherit;font-weight:650;color:var(--amber-deep)}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:40px 0 0;padding:0;list-style:none}
+.decks li{display:grid;grid-template-rows:auto 1fr auto;padding:24px 0;border-top:1px solid var(--line-strong)}
+.decks h2{font-size:24px;line-height:1.2}
+.decks p{margin-top:7px;font-size:16px;line-height:1.5;color:var(--ink-soft)}
+.decks .decks__do{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:16px}
+.decks small{margin-left:auto;font-size:14px;color:var(--ink-faint)}
+@media (max-width:760px){.decks{grid-template-columns:1fr}.anki-card{grid-template-columns:1fr}.anki-card>div{min-height:0}.anki-card>div+div{border-left:0;border-top:1px dashed var(--line-strong)}}
+
+/* The same test, the same curve, in a frame on another site: nothing around them */
+.page-embed{margin:0;background:#0f0c08}
+.page-embed h1{color:#f0e8d7}
+.page-embed .sky{height:100svh;max-height:none;scroll-margin-top:0}
+.page-embed .prose{max-width:none;margin:0;padding:0}
+.page-embed .fig{margin:0;border-radius:0;min-height:100svh;padding-bottom:46px;box-shadow:none}
+.embed__brand{position:fixed;right:14px;bottom:8px;z-index:3;margin:0;font:560 15px/1.4 var(--serif)}
+.embed__brand a{color:#c8bda6;text-decoration:none}
+.embed__brand a:hover{color:#f0e8d7;text-decoration:underline}

@@ -27,6 +27,9 @@ Facts, as stated on vocalibur.app (checked when this file is built):
 - [Accueil en français](https://vocalibur.app/fr/) · [Inicio en español](https://vocalibur.app/es/) · [Home in italiano](https://vocalibur.app/it/) · [Startseite auf Deutsch](https://vocalibur.app/de/)
 - [English vocabulary size test](https://vocalibur.app/en/english-vocabulary-size-test/): free, no account, 30 words in 2 minutes or 72 in 5, each “yes” checked by choosing the meaning among four; estimates how many of 30,000 English words you know, with its margin of error and a CEFR level from A1 to C2. Also in [French](https://vocalibur.app/fr/test-vocabulaire-anglais/), [Spanish](https://vocalibur.app/es/test-vocabulario-ingles/), [Italian](https://vocalibur.app/it/test-vocabolario-inglese/) and [German](https://vocalibur.app/de/englisch-wortschatztest/)
 - [The 1,000 most common English words](https://vocalibur.app/en/1000-most-common-english-words/): ranked, with part of speech, level and a short definition
+- [For teachers](https://vocalibur.app/en/for-teachers/): the test on the board, a fifteen-minute lesson and ten sheets to photocopy, free
+- [Eight free Anki decks](https://vocalibur.app/en/english-anki-decks/): first 300 words, B1, B2, irregular verbs, common verbs, phrasal verbs, linking words and false friends
+- [English vocabulary size tests that still work](https://vocalibur.app/en/vocabulary-size-tests/): twelve tests, opened one by one on December 27, 2026, with what each one checks and counts
 - [Help](https://vocalibur.app/en/support/)
 - [Privacy policy](https://vocalibur.app/en/privacy/)
 
