@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vocalibur: aprender vocabulario en inglés en el iPhone</title>
-<script>document.documentElement.classList.add("js");document.addEventListener("click",function(e){var t=e.target.closest(".nav-toggle");if(!t)return;var n=document.getElementById("siteNav");var o=n.classList.toggle("open");t.setAttribute("aria-expanded",String(o))});</script>
+<script>document.documentElement.classList.add("js");if(/Android/.test(navigator.userAgent))document.documentElement.classList.add("android");document.addEventListener("click",function(e){var t=e.target.closest(".nav-toggle");if(!t)return;var n=document.getElementById("siteNav");var o=n.classList.toggle("open");t.setAttribute("aria-expanded",String(o))});</script>
 <meta name="description" content="Aprende vocabulario en inglés por orden de frecuencia, con tarjetas en contexto y repasos espaciados con FSRS. Plan gratuito sin límite de tiempo, en iPhone.">
 <link rel="canonical" href="https://vocalibur.app/es/">
 <meta name="robots" content="max-image-preview:large">
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
 <link rel="preload" href="../assets/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/HankenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/sentari.css?v=11e0f3cf6f">
+<link rel="stylesheet" href="../assets/sentari.css?v=175241b510">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50d066f80028484f84c36494c5350e25"}'></script>
 <meta property="og:site_name" content="Vocalibur">
 <meta property="og:type" content="website">
@@ -57,8 +57,10 @@
 <div class="hero__copy">
 <h1 id="heroTitle">Aprende vocabulario en inglés, <em>empezando por las palabras que más vas a usar.</em></h1>
 <p class="hero__lead">Vocalibur ordena 30 000 palabras inglesas de la más común a la más rara. Cada tarjeta muestra la palabra en una frase, y tus respuestas deciden el día en que vuelve.</p>
-<div class="hero__actions"><a class="button button--primary" href="https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&amp;ct=site-accueil-es&amp;mt=8">Descárgalo en el App Store</a><a class="text-button" href="#method">Ver cómo funciona</a></div>
-<div class="hero__foot"><figure class="qr"><img src="../assets/qr/es.svg" alt="" width="148" height="148" loading="lazy">Escanea con tu iPhone</figure><p class="hero__note">Plan gratuito sin límite de tiempo, sin publicidad y sin cuenta.</p></div>
+<div class="hero__actions not-android"><a class="button button--primary" href="https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&amp;ct=site-accueil-es&amp;mt=8">Descárgalo en el App Store</a><a class="text-button" href="#method">Ver cómo funciona</a></div>
+<div class="only-android"><p class="hero__note">Vocalibur es una app para iPhone. En tu teléfono Android, el test de vocabulario y todas las páginas del sitio son de acceso libre, sin cuenta.</p>
+<div class="hero__actions"><a class="button button--primary" href="../es/test-vocabulario-ingles/">Medir mi vocabulario</a><a class="text-button" href="../es/1000-palabras-mas-usadas-en-ingles/">Las 1000 palabras más usadas</a></div></div>
+<div class="hero__foot not-android"><figure class="qr"><img src="../assets/qr/es.svg" alt="" width="148" height="148" loading="lazy">Escanea con tu iPhone</figure><p class="hero__note">Plan gratuito sin límite de tiempo, sin publicidad y sin cuenta.</p></div>
 </div>
 <figure class="hero__product"><div class="hero__stage"><div class="hero__arch" aria-hidden="true"></div><div class="device device--hero"><div class="device__screen"><picture><source srcset="../assets/hero/es-dark.webp" media="(prefers-color-scheme: dark)"><img class="app-screen" src="../assets/hero/es-light.webp" alt="El inicio de Vocalibur: la tarjeta del día, que se despliega, y debajo tu nivel en la montaña, la próxima etapa y tus palabras aprendidas." width="540" height="1172" fetchpriority="high" decoding="async"></picture><video class="hero-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-light="../assets/hero/es-light.mp4" data-dark="../assets/hero/es-dark.mp4"></video></div></div></div><figcaption>La app tal como funciona, grabada con datos de demostración</figcaption></figure>
 </section>

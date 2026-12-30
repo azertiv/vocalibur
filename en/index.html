@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vocalibur: learn English vocabulary on iPhone</title>
-<script>document.documentElement.classList.add("js");document.addEventListener("click",function(e){var t=e.target.closest(".nav-toggle");if(!t)return;var n=document.getElementById("siteNav");var o=n.classList.toggle("open");t.setAttribute("aria-expanded",String(o))});</script>
+<script>document.documentElement.classList.add("js");if(/Android/.test(navigator.userAgent))document.documentElement.classList.add("android");document.addEventListener("click",function(e){var t=e.target.closest(".nav-toggle");if(!t)return;var n=document.getElementById("siteNav");var o=n.classList.toggle("open");t.setAttribute("aria-expanded",String(o))});</script>
 <meta name="description" content="Learn English vocabulary in order of frequency, with flashcards in context and FSRS spaced repetition. Free plan with no time limit, on iPhone.">
 <link rel="canonical" href="https://vocalibur.app/en/">
 <meta name="robots" content="max-image-preview:large">
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
 <link rel="preload" href="../assets/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/HankenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/sentari.css?v=11e0f3cf6f">
+<link rel="stylesheet" href="../assets/sentari.css?v=175241b510">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50d066f80028484f84c36494c5350e25"}'></script>
 <meta property="og:site_name" content="Vocalibur">
 <meta property="og:type" content="website">
@@ -57,8 +57,10 @@
 <div class="hero__copy">
 <h1 id="heroTitle">Learn English vocabulary, <em>starting with the words you will use most.</em></h1>
 <p class="hero__lead">Vocalibur ranks 30,000 English words from the most common to the rarest. Each card shows the word in a sentence, and your answers decide the day it comes back.</p>
-<div class="hero__actions"><a class="button button--primary" href="https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&amp;ct=site-accueil-en&amp;mt=8">Download on the App Store</a><a class="text-button" href="#method">See how it works</a></div>
-<div class="hero__foot"><figure class="qr"><img src="../assets/qr/en.svg" alt="" width="148" height="148" loading="lazy">Scan with your iPhone</figure><p class="hero__note">Free plan with no time limit, no ads and no account.</p></div>
+<div class="hero__actions not-android"><a class="button button--primary" href="https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&amp;ct=site-accueil-en&amp;mt=8">Download on the App Store</a><a class="text-button" href="#method">See how it works</a></div>
+<div class="only-android"><p class="hero__note">Vocalibur is an iPhone app. On your Android phone, the vocabulary test and every page of this site are free to use, with no account.</p>
+<div class="hero__actions"><a class="button button--primary" href="../en/english-vocabulary-size-test/">Test my vocabulary</a><a class="text-button" href="../en/1000-most-common-english-words/">The 1,000 most common words</a></div></div>
+<div class="hero__foot not-android"><figure class="qr"><img src="../assets/qr/en.svg" alt="" width="148" height="148" loading="lazy">Scan with your iPhone</figure><p class="hero__note">Free plan with no time limit, no ads and no account.</p></div>
 </div>
 <figure class="hero__product"><div class="hero__stage"><div class="hero__arch" aria-hidden="true"></div><div class="device device--hero"><div class="device__screen"><picture><source srcset="../assets/hero/en-dark.webp" media="(prefers-color-scheme: dark)"><img class="app-screen" src="../assets/hero/en-light.webp" alt="Vocalibur’s home screen: the card of the day, which unfolds, then your level on the mountain, the next milestone and your learned words." width="540" height="1172" fetchpriority="high" decoding="async"></picture><video class="hero-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-light="../assets/hero/en-light.mp4" data-dark="../assets/hero/en-dark.mp4"></video></div></div></div><figcaption>The app as it runs, filmed with demo data</figcaption></figure>
 </section>

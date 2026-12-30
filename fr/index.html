@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vocalibur : apprendre le vocabulaire anglais sur iPhone</title>
-<script>document.documentElement.classList.add("js");document.addEventListener("click",function(e){var t=e.target.closest(".nav-toggle");if(!t)return;var n=document.getElementById("siteNav");var o=n.classList.toggle("open");t.setAttribute("aria-expanded",String(o))});</script>
+<script>document.documentElement.classList.add("js");if(/Android/.test(navigator.userAgent))document.documentElement.classList.add("android");document.addEventListener("click",function(e){var t=e.target.closest(".nav-toggle");if(!t)return;var n=document.getElementById("siteNav");var o=n.classList.toggle("open");t.setAttribute("aria-expanded",String(o))});</script>
 <meta name="description" content="Apprenez le vocabulaire anglais dans l’ordre de fréquence, avec des flashcards en contexte et des révisions espacées par FSRS. Offre gratuite, sur iPhone.">
 <link rel="canonical" href="https://vocalibur.app/fr/">
 <meta name="robots" content="max-image-preview:large">
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
 <link rel="preload" href="../assets/fonts/Newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/HankenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/sentari.css?v=11e0f3cf6f">
+<link rel="stylesheet" href="../assets/sentari.css?v=175241b510">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "50d066f80028484f84c36494c5350e25"}'></script>
 <meta property="og:site_name" content="Vocalibur">
 <meta property="og:type" content="website">
@@ -57,8 +57,10 @@
 <div class="hero__copy">
 <h1 id="heroTitle">Apprenez le vocabulaire anglais, <em>en commençant par les mots les plus utiles.</em></h1>
 <p class="hero__lead">Vocalibur classe 30 000 mots anglais du plus courant au plus rare. Chaque carte montre le mot dans une phrase, et vos réponses décident du jour où il revient.</p>
-<div class="hero__actions"><a class="button button--primary" href="https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&amp;ct=site-accueil-fr&amp;mt=8">Télécharger dans l’App Store</a><a class="text-button" href="#method">Comprendre la méthode</a></div>
-<div class="hero__foot"><figure class="qr"><img src="../assets/qr/fr.svg" alt="" width="148" height="148" loading="lazy">Scannez avec votre iPhone</figure><p class="hero__note">Offre gratuite sans limite de durée, sans publicité et sans compte.</p></div>
+<div class="hero__actions not-android"><a class="button button--primary" href="https://apps.apple.com/app/apple-store/id6811388702?pt=128075882&amp;ct=site-accueil-fr&amp;mt=8">Télécharger dans l’App Store</a><a class="text-button" href="#method">Comprendre la méthode</a></div>
+<div class="only-android"><p class="hero__note">Vocalibur est une app pour iPhone. Sur votre téléphone Android, le test de vocabulaire et toutes les pages du site sont en accès libre, sans compte.</p>
+<div class="hero__actions"><a class="button button--primary" href="../fr/test-vocabulaire-anglais/">Tester mon vocabulaire</a><a class="text-button" href="../fr/1000-mots-anglais-les-plus-courants/">Les 1 000 mots les plus courants</a></div></div>
+<div class="hero__foot not-android"><figure class="qr"><img src="../assets/qr/fr.svg" alt="" width="148" height="148" loading="lazy">Scannez avec votre iPhone</figure><p class="hero__note">Offre gratuite sans limite de durée, sans publicité et sans compte.</p></div>
 </div>
 <figure class="hero__product"><div class="hero__stage"><div class="hero__arch" aria-hidden="true"></div><div class="device device--hero"><div class="device__screen"><picture><source srcset="../assets/hero/fr-dark.webp" media="(prefers-color-scheme: dark)"><img class="app-screen" src="../assets/hero/fr-light.webp" alt="L’accueil de Vocalibur : la carte du jour, qui se déplie, puis votre niveau sur la montagne, le prochain palier et vos mots acquis." width="540" height="1172" fetchpriority="high" decoding="async"></picture><video class="hero-video" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" data-light="../assets/hero/fr-light.mp4" data-dark="../assets/hero/fr-dark.mp4"></video></div></div></div><figcaption>L’application filmée telle quelle, données de démonstration</figcaption></figure>
 </section>

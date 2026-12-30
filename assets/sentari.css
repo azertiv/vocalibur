@@ -114,6 +114,9 @@ button,a{touch-action:manipulation}
 .hero__lead{max-width:40ch;margin-top:22px;font-size:18px;line-height:1.62}
 .hero__actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
 .hero__note{margin-top:18px;font-size:14px}
+/* The app is for iPhone only: on an Android phone the test takes the place of the App Store */
+.only-android,.android .not-android,.android .store-chip{display:none}
+.android .only-android{display:block}
 .hero__product{min-width:0;text-align:center}
 .hero__stage{position:relative;display:grid;place-items:center;padding:30px 0 24px}
 .hero__arch{position:absolute;inset:0 9%;border-radius:150px 150px 18px 18px;background:var(--arch)}
